@@ -19,7 +19,7 @@ fn migration_dirs(path: impl AsRef<Path>) -> std::io::Result<Vec<PathBuf>> {
     Ok(dirs)
 }
 
-pub async fn spawn_app(pool: &Pool<Postgres>) -> Router {
+pub async fn spawn_app(pool: &Pool<Postgres>, redis_pool: &deadpool_redis::Pool) -> Router {
     let dirs = migration_dirs(Path::new("../core/db/prisma/migrations")).unwrap();
 
     for dir in dirs {
@@ -35,6 +35,5 @@ pub async fn spawn_app(pool: &Pool<Postgres>) -> Router {
             .await;
     }
 
-    // Spawn the server (e.g., Axum, Actix-web) in the background
-    create_app(&pool).await
+    create_app(&pool, &redis_pool).await
 }

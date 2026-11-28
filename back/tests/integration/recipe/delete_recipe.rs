@@ -9,13 +9,14 @@ use back::modules::recipe::{
 use sqlx::{Pool, Postgres};
 use tower::ServiceExt;
 
-use crate::common::spawn_app::spawn_app;
+use crate::common::{redis::spawn_redis_pool, spawn_app::spawn_app};
 
 #[sqlx::test]
 async fn delete_recipe(pool: Pool<Postgres>) -> sqlx::Result<()> {
-    let app = spawn_app(&pool).await;
+    let (redis_pool, _) = spawn_redis_pool().await;
+    let app = spawn_app(&pool, &redis_pool).await;
 
-    let recipe_repository = RecipeRepository::new(pool);
+    let recipe_repository = RecipeRepository::new(pool, redis_pool);
 
     let ingredient_description_1 =
         "8 ounces frozen chopped spinach, thawed, or 1 pound ground beef".to_string();
