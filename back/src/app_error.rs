@@ -10,6 +10,9 @@ pub enum AppError {
     #[error("Database error occurred")]
     Database(#[from] sqlx::Error),
 
+    #[error("Redis error occurred")]
+    RedisError(String),
+
     #[error("Requested resource was not found")]
     NotFound,
 
@@ -39,6 +42,7 @@ impl IntoResponse for AppError {
                 // Keep the server's internals private from the public API
                 (StatusCode::INTERNAL_SERVER_ERROR, message.to_string())
             }
+            AppError::RedisError(msg) => (StatusCode::INTERNAL_SERVER_ERROR, msg),
             AppError::NotFound => (StatusCode::NOT_FOUND, self.to_string()),
             AppError::BadRequest(msg) => (StatusCode::BAD_REQUEST, msg),
             AppError::RouteNotFound => (StatusCode::NOT_FOUND, self.to_string()),

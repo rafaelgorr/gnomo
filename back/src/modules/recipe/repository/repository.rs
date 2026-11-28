@@ -1,3 +1,4 @@
+use redis::AsyncCommands;
 use sqlx::{Error, Pool, Postgres, Transaction};
 use uuid::Uuid;
 
@@ -9,16 +10,20 @@ use crate::{
 
 use super::{
     adapters::GetRecipesAggragate,
-    structs::{GetDbRecipe, RepoDbRecipeParams},
+    structs::{GetDbRecipe, GetRecipeRepositoryResult, RepoDbRecipeParams},
 };
 
 pub struct RecipeRepository {
     db_pool: Pool<Postgres>,
+    redis_pool: deadpool_redis::Pool,
 }
 
 impl RecipeRepository {
-    pub fn new(db_pool: Pool<Postgres>) -> Self {
-        Self { db_pool }
+    pub fn new(db_pool: Pool<Postgres>, redis_pool: deadpool_redis::Pool) -> Self {
+        Self {
+            db_pool,
+            redis_pool,
+        }
     }
 
     pub async fn get_recipes(&self) -> Result<Vec<GetDbRecipe>, AppError> {
@@ -106,10 +111,39 @@ impl RecipeRepository {
         }
     }
 
-    pub async fn get_recipe_by_id(
+    pub async fn get_cached_recipe_by_id(
         &self,
-        id: Uuid,
-    ) -> Result<(DbRecipe, Vec<DbIngredient>, Vec<DbRecipeStep>), AppError> {
+        id: String,
+    ) -> Result<String, deadpool_redis::PoolError> {
+        let mut connection = self.redis_pool.get().await?;
+        let cached = connection.get(id).await?;
+
+        Ok(cached)
+    }
+
+    pub async fn set_cached_recipe_by_id(&self, id: String, value: String) -> Result<(), AppError> {
+        let mut connection = match self.redis_pool.get().await {
+            Ok(connection) => connection,
+            Err(pool_error) => return Err(AppError::RedisError(pool_error.to_string())),
+        };
+
+        match connection.set::<String, String, String>(id, value).await {
+            Err(pool_error) => return Err(AppError::RedisError(pool_error.to_string())),
+            _ => {}
+        };
+
+        Ok(())
+    }
+
+    pub async fn get_recipe_by_id(&self, id: Uuid) -> Result<GetRecipeRepositoryResult, AppError> {
+        match self.get_cached_recipe_by_id(id.to_string()).await {
+            Ok(hit) => {
+                let result: GetRecipeRepositoryResult = serde_json::from_str(&hit).unwrap();
+                return Ok(result);
+            }
+            _ => {}
+        };
+
         let query = sqlx::query_as!(
             DbRecipe,
             r#"
@@ -135,7 +169,14 @@ impl RecipeRepository {
         };
         let ingredients = self.get_ingredients_by_recipe_id(id).await?;
         let directions = self.get_directions_by_recipe_id(id).await?;
-        Ok((recipe, ingredients, directions))
+
+        let result = GetRecipeRepositoryResult(recipe, ingredients, directions);
+
+        let serialized = serde_json::to_string(&result).unwrap();
+        self.set_cached_recipe_by_id(id.to_string(), serialized)
+            .await?;
+
+        Ok(result)
     }
 
     pub async fn get_ingredients_by_recipes(
@@ -393,7 +434,12 @@ impl RecipeRepository {
 
         tx.commit().await?;
 
-        Ok((recipe, recipe_ingredients, recipe_directions))
+        let result = (recipe, recipe_ingredients, recipe_directions);
+        let serialized = serde_json::to_string(&result).unwrap();
+        self.set_cached_recipe_by_id(id.to_string(), serialized)
+            .await?;
+
+        Ok(result)
     }
 
     pub async fn delete_recipe(&self, id: Uuid) -> Result<(), AppError> {

@@ -1,3 +1,5 @@
+use serde::{Deserialize, Serialize};
+
 use crate::{
     models::{db_ingredient::DbIngredient, db_recipe::DbRecipe, db_recipe_step::DbRecipeStep},
     modules::recipe::dto::dtos::{IngredientDto, RecipeDto, StepDto},
@@ -40,3 +42,6 @@ impl RepoDbRecipeParams {
         }
     }
 }
+
+#[derive(Serialize, Deserialize, Debug)]
+pub struct GetRecipeRepositoryResult(pub DbRecipe, pub Vec<DbIngredient>, pub Vec<DbRecipeStep>);
