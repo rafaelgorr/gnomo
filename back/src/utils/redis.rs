@@ -4,7 +4,7 @@ pub async fn create_redis_connection_pool() -> Result<Pool, CreatePoolError> {
     let redis_url = if cfg!(debug_assertions) {
         String::from("redis://127.0.0.1:6379/")
     } else {
-        String::from("redis://127.0.0.1:6381/")
+        String::from("redis://redis:6379/")
     };
 
     let config = Config::from_url(redis_url);
