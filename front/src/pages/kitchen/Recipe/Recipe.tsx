@@ -1,4 +1,4 @@
-import { Item, ItemContent, ItemTitle, Label } from '@gnomo/uikit'
+import { Card, CardContent } from '@gnomo/uikit'
 import { useParams } from '@tanstack/react-router'
 import { useEffect } from 'react'
 
@@ -27,41 +27,51 @@ export function Recipe() {
   return (
     <Page loading={fetching}>
       <Page.Title>{recipe.name}</Page.Title>
-      <Page.Content className="flex flex-col gap-2">
-        <p>{recipe.description}</p>
-        <div className="flex">
-          <div className="flex-1">
-            <p className="font-bold">Tempo de preparo:</p>
-            {recipe.prepTime} minutos
-          </div>
-          <div className="flex-1">
-            <p className="font-bold">Tempo de cozimento:</p>
-            {recipe.cookTime} minutos
-          </div>
+      <Page.Content className="flex flex-col gap-8">
+        <div>
+          <p className="text-lg font-bold">Descrição</p>
+          <p>{recipe.description}</p>
         </div>
-        <Label htmlFor="ingredients-list" className="font-bold text-lg">
-          Ingredientes
-        </Label>
-        <div id="ingredients-list" className="flex flex-col gap-2">
-          {recipe.ingredients.map((ingredient) => (
-            <Item key={ingredient.id} variant="outline">
-              <ItemContent>
-                <ItemTitle>{ingredient.description}</ItemTitle>
-              </ItemContent>
-            </Item>
-          ))}
+        <Card className="bg-primary/20">
+          <CardContent className="grid grid-cols-2 grid-rows-2 gap-2 text-base">
+            <div className="col-span-1">
+              <p className="font-bold">Preparo:</p>
+              {Number(recipe.prepTime)} minuto{Number(recipe.prepTime) > 1 ? 's' : ''}
+            </div>
+            <div className="col-span-1">
+              <p className="font-bold">Cozimento:</p>
+              {Number(recipe.cookTime)} minuto{Number(recipe.cookTime) > 1 ? 's' : ''}
+            </div>
+            <div className="col-span-1">
+              <p className="font-bold">Total:</p>
+              {Number(recipe.prepTime) + Number(recipe.cookTime)} minutos
+            </div>
+          </CardContent>
+        </Card>
+        <div className="flex flex-col gap-4">
+          <p id="ingredients-label" className="font-bold text-lg">
+            Ingredientes
+          </p>
+          <ul aria-labelledby="ingredients-label" className="list-disc pl-5">
+            {recipe.ingredients.map((ingredient) => (
+              <li key={ingredient.id}>{ingredient.description}</li>
+            ))}
+          </ul>
         </div>
-        <Label htmlFor="directions-list" className="font-bold text-lg">
-          Modo de preparo
-        </Label>
-        <div id="directions-list" className="flex flex-col gap-2">
-          {recipe.directions.map((step) => (
-            <Item key={step.id} variant="outline" className="h-20 flex items-start">
-              <ItemContent>
-                <ItemTitle>{step.instruction}</ItemTitle>
-              </ItemContent>
-            </Item>
-          ))}
+        <div className="flex flex-col gap-4">
+          <p id="directions-label" className="font-bold text-lg">
+            Modo de preparo
+          </p>
+          <ul aria-labelledby="directions-label" className="flex flex-col gap-2">
+            {recipe.directions.map((step, index) => (
+              <li key={step.id} className="gap-2  items-start">
+                <p id="instruction-label" className="font-bold">
+                  Passo {index + 1}
+                </p>
+                <p aria-labelledby="instruction-label">{step.instruction}</p>
+              </li>
+            ))}
+          </ul>
         </div>
       </Page.Content>
     </Page>

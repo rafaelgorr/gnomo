@@ -41,7 +41,7 @@ export function DeleteAlertDialog() {
         type: 'success',
         title: (
           <div className="flex gap-2 items-center">
-            <p className="">Receita removida com sucesso!</p>
+            <p>Receita removida com sucesso!</p>
             <GnomeMessedUp className="size-8 flex-1" />
           </div>
         ),

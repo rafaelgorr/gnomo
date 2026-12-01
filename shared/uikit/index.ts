@@ -35,6 +35,15 @@ export {
   buttonGroupVariants,
 } from './src/components/ui/button-group'
 export {
+  Card,
+  CardAction,
+  CardContent,
+  CardDescription,
+  CardFooter,
+  CardHeader,
+  CardTitle,
+} from './src/components/ui/card'
+export {
   Collapsible,
   CollapsibleContent,
   CollapsibleTrigger,
