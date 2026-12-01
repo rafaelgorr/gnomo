@@ -196,6 +196,8 @@ function DrawerDescription({ className, ...props }: DrawerPrimitive.Description.
   )
 }
 
+type DrawerProps = React.ComponentProps<typeof Drawer>
+
 export {
   Drawer,
   DrawerClose,
@@ -206,6 +208,7 @@ export {
   DrawerOverlay,
   DrawerPortal,
   DrawerPrimitive,
+  type DrawerProps,
   DrawerSwipeHandle,
   DrawerTitle,
   DrawerTrigger,

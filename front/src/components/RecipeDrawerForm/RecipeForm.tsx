@@ -7,6 +7,7 @@ import { FormProvider, type SubmitHandler, useForm, useWatch } from 'react-hook-
 import { match } from 'ts-pattern'
 
 import type { Recipe } from '@/domain'
+import type { RecipeTabItem } from '@/domain/kitchen/recipe/form'
 import { useAppDispatch } from '@/store/hooks'
 
 import { useConnector } from './connector'
@@ -16,12 +17,6 @@ import { RecipeDataForm } from './RecipeDataForm'
 import { type RecipeSchema, recipeSchema } from './schema'
 
 type ExtendedProps = Omit<React.ComponentProps<'form'>, 'onSubmit'>
-
-type RecipeTabItem = {
-  type: 'recipe-data' | 'ingredients' | 'directions'
-  trigger: string
-  content: React.ReactNode
-}
 
 const TAB_ITEMS: RecipeTabItem[] = [
   {
@@ -50,7 +45,9 @@ export function RecipeForm(props: RecipeFormProps) {
   const { recipe, id = 'recipe-form', setOpen, ...formProps } = props
 
   const dispatch = useAppDispatch()
-  const { actions } = useConnector()
+  const { actions, selectors } = useConnector()
+
+  const { formState } = selectors
 
   const form = useForm({
     resolver: zodResolver(recipeSchema),
@@ -103,7 +100,14 @@ export function RecipeForm(props: RecipeFormProps) {
   return (
     <FormProvider {...form}>
       <form {...formProps} id={id} onSubmit={form.handleSubmit(handleSubmit)}>
-        <Tabs defaultValue={['recipe-data']} className="h-full">
+        <Tabs
+          defaultValue={[formState.type]}
+          value={formState.type}
+          onValueChange={(type: RecipeTabItem['type']) =>
+            dispatch(actions.setFormState({ ...formState, type }))
+          }
+          className="h-full"
+        >
           <TabsList variant="line" className="w-full flex justify-center">
             {TAB_ITEMS.map((item) => {
               const { counter, hasError } = match(item.type)

@@ -58,6 +58,7 @@ export {
   DrawerOverlay,
   DrawerPortal,
   DrawerPrimitive,
+  type DrawerProps,
   DrawerSwipeHandle,
   DrawerTitle,
   DrawerTrigger,

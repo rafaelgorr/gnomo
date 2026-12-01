@@ -9,7 +9,9 @@ import {
 } from '@gnomo/uikit'
 import { useParams } from '@tanstack/react-router'
 import { EditIcon, PlusIcon } from 'lucide-react'
-import React, { useState } from 'react'
+import React from 'react'
+
+import { useAppDispatch } from '@/store/hooks'
 
 import { useConnector } from './connector'
 import { RecipeForm } from './RecipeForm'
@@ -27,11 +29,10 @@ export function RecipeDrawerForm(props: RecipeDrawerFormProps) {
   })
 
   const isMobile = useIsMobile()
-  const { selectors } = useConnector(recipeId)
+  const dispatch = useAppDispatch()
+  const { actions, selectors } = useConnector(recipeId)
 
-  const { creating, updating, recipe } = selectors
-
-  const [open, setOpen] = useState(false)
+  const { formState, creating, updating, recipe } = selectors
 
   const loading = creating || updating
 
@@ -39,8 +40,14 @@ export function RecipeDrawerForm(props: RecipeDrawerFormProps) {
     <Drawer
       {...drawerProps}
       swipeDirection="down"
-      open={open}
-      onOpenChange={setOpen}
+      open={formState.open}
+      onOpenChange={(open) => {
+        if (!open) {
+          dispatch(actions.setFormState({ type: 'recipe-data', open }))
+        } else {
+          dispatch(actions.setFormState({ ...formState, open }))
+        }
+      }}
       showSwipeHandle={isMobile}
     >
       <DrawerTrigger
@@ -56,14 +63,23 @@ export function RecipeDrawerForm(props: RecipeDrawerFormProps) {
       />
       <DrawerContent className="h-screen flex">
         <div className="flex-1 overflow-hidden">
-          <RecipeForm id="recipe-form" recipe={recipe} setOpen={setOpen} className="h-full" />
+          <RecipeForm
+            id="recipe-form"
+            recipe={recipe}
+            setOpen={(open) => dispatch(actions.setFormState({ ...formState, open: !!open }))}
+            className="h-full"
+          />
         </div>
         <DrawerFooter>
           <Button type="submit" form="recipe-form" disabled={loading}>
             Salvar
             {loading ? <Spinner data-icon="inline-end" /> : null}
           </Button>
-          <Button type="button" variant="outline" onClick={() => setOpen(false)}>
+          <Button
+            type="button"
+            variant="outline"
+            onClick={() => dispatch(actions.setFormState({ ...formState, open: false }))}
+          >
             Cancelar
           </Button>
         </DrawerFooter>

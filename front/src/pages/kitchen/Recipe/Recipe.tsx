@@ -1,5 +1,6 @@
-import { Card, CardContent } from '@gnomo/uikit'
+import { Button, Card, CardContent, Separator } from '@gnomo/uikit'
 import { useParams } from '@tanstack/react-router'
+import { PlusIcon, TimerIcon } from 'lucide-react'
 import { useEffect } from 'react'
 
 import { Page } from '@/components/Page'
@@ -28,12 +29,8 @@ export function Recipe() {
     <Page loading={fetching}>
       <Page.Title>{recipe.name}</Page.Title>
       <Page.Content className="flex flex-col gap-8">
-        <div>
-          <p className="text-lg font-bold">Descrição</p>
-          <p>{recipe.description}</p>
-        </div>
-        <Card className="bg-primary/20">
-          <CardContent className="grid grid-cols-2 grid-rows-2 gap-2 text-base">
+        <Card className="bg-primary/20 relative pb-8">
+          <CardContent className="z-10 grid grid-cols-2 grid-rows-2 gap-2 text-base">
             <div className="col-span-1">
               <p className="font-bold">Preparo:</p>
               {Number(recipe.prepTime)} minuto{Number(recipe.prepTime) > 1 ? 's' : ''}
@@ -47,11 +44,22 @@ export function Recipe() {
               {Number(recipe.prepTime) + Number(recipe.cookTime)} minutos
             </div>
           </CardContent>
+          <TimerIcon className="z-0 w-full h-full opacity-30 top-0 bottom-0 left-0 right-0 absolute text-background" />
         </Card>
+        <p className="text-base">{recipe.description}</p>
         <div className="flex flex-col gap-4">
-          <p id="ingredients-label" className="font-bold text-lg">
-            Ingredientes
-          </p>
+          <div className="flex gap-2 items-center">
+            <p id="ingredients-label" className="font-bold text-lg">
+              Ingredientes
+            </p>
+            <Button
+              size="icon-xs"
+              variant="outline"
+              onClick={() => dispatch(actions.setFormState({ open: true, type: 'ingredients' }))}
+            >
+              <PlusIcon />
+            </Button>
+          </div>
           <ul aria-labelledby="ingredients-label" className="list-disc pl-5">
             {recipe.ingredients.map((ingredient) => (
               <li key={ingredient.id}>{ingredient.description}</li>
@@ -59,16 +67,33 @@ export function Recipe() {
           </ul>
         </div>
         <div className="flex flex-col gap-4">
-          <p id="directions-label" className="font-bold text-lg">
-            Modo de preparo
-          </p>
-          <ul aria-labelledby="directions-label" className="flex flex-col gap-2">
+          <div className="flex gap-2 items-center">
+            <p id="directions-label" className="font-bold text-lg">
+              Modo de preparo
+            </p>
+            <Button
+              size="icon-xs"
+              variant="outline"
+              onClick={() => dispatch(actions.setFormState({ open: true, type: 'directions' }))}
+            >
+              <PlusIcon />
+            </Button>
+          </div>
+          <ul aria-labelledby="directions-label" className="flex pl-1 pb-4 flex-col gap-2">
             {recipe.directions.map((step, index) => (
-              <li key={step.id} className="gap-2  items-start">
-                <p id="instruction-label" className="font-bold">
-                  Passo {index + 1}
-                </p>
-                <p aria-labelledby="instruction-label">{step.instruction}</p>
+              <li key={step.id}>
+                <div className="flex items-start gap-4">
+                  <p
+                    id="instruction-label"
+                    className="shadow-[0px_2px_2px_0px] shadow-primary font-bold text-sm p-1 mt-1 size-6 flex items-center justify-center border rounded-full bg-secondary"
+                  >
+                    {index + 1}
+                  </p>
+                  <p aria-labelledby="instruction-label" className="flex-1">
+                    {step.instruction}
+                  </p>
+                </div>
+                {index !== recipe.directions.length - 1 ? <Separator className="my-4" /> : null}
               </li>
             ))}
           </ul>

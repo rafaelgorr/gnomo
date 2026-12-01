@@ -77,7 +77,7 @@ services:
       db:
         condition: service_healthy
       redis:
-        condition: service_starte
+        condition: service_started
     command:
       - sh
       - -c
