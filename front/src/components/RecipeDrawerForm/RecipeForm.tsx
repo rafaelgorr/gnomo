@@ -125,7 +125,7 @@ export function RecipeForm(props: RecipeFormProps) {
                 <TabsTrigger
                   key={item.type}
                   value={item.type}
-                  className={cn('flex gap-2 items-center', hasError ? 'text-destructive' : '')}
+                  className={cn('flex gap-2 items-center', hasError ? 'text-destructive!' : '')}
                 >
                   <p className="text-xs font-bold">
                     {item.trigger}

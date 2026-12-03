@@ -14,9 +14,10 @@ export function RecipeDataForm() {
         control={form.control}
         render={({ field, fieldState }) => (
           <Field data-invalid={fieldState.invalid}>
-            <FieldLabel htmlFor="recipe-name">Nome</FieldLabel>
+            {/* <FieldLabel htmlFor="recipe-name">Nome</FieldLabel> */}
             <Input
               {...field}
+              placeholder="Nome"
               id="recipe-name"
               aria-invalid={fieldState.invalid}
               autoComplete="off"
@@ -30,9 +31,10 @@ export function RecipeDataForm() {
         control={form.control}
         render={({ field, fieldState }) => (
           <Field data-invalid={fieldState.invalid}>
-            <FieldLabel htmlFor="recipe-description">Descrição</FieldLabel>
+            {/* <FieldLabel htmlFor="recipe-description">Descrição</FieldLabel> */}
             <Textarea
               {...field}
+              placeholder="Descrição"
               id="recipe-description"
               aria-invalid={fieldState.invalid}
               autoComplete="off"

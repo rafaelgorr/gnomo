@@ -53,6 +53,7 @@ export function Recipe() {
               Ingredientes
             </p>
             <Button
+              className="shadow-[0px_2px_2px_0px] shadow-primary"
               size="icon-xs"
               variant="outline"
               onClick={() => dispatch(actions.setFormState({ open: true, type: 'ingredients' }))}
@@ -72,6 +73,7 @@ export function Recipe() {
               Modo de preparo
             </p>
             <Button
+              className="shadow-[0px_2px_2px_0px] shadow-primary"
               size="icon-xs"
               variant="outline"
               onClick={() => dispatch(actions.setFormState({ open: true, type: 'directions' }))}
