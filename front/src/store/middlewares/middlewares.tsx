@@ -1,10 +1,8 @@
-import { toast } from '@gnomo/uikit'
 import type { Action, Middleware, PayloadAction, ThunkDispatch } from '@reduxjs/toolkit'
 import type { AxiosError } from 'axios'
 
-import GnomeMessedUp from '@/assets/gnome_icon_messed_up.svg?react'
-
-import type { StoreState } from '.'
+import type { StoreState } from '..'
+import { mapActionToErrorToast, mapActionTypeToSuccessToast } from './adapters'
 
 const pendingLogParameters: Record<string, Parameters<typeof console.log>> = {}
 
@@ -62,33 +60,20 @@ export const errorMiddleware: Middleware =
     return next(action)
   }
 
-export const errorToastMiddleware: Middleware =
+export const asyncActionsToastMiddleware: Middleware =
   () => (next: ThunkDispatch<StoreState, unknown, Action>) => (actn) => {
     const action = actn as PayloadAction<AxiosError<{ error: string } | string>>
 
-    if (action.type.includes('/rejected')) {
-      const responseData = action.payload.response?.data
-      const error = typeof responseData === 'object' ? responseData.error : responseData
-
-      toast.add({
-        type: 'error',
-        title: (
-          <div className="flex gap-2 items-center justify-center">
-            <div className="flex-1">
-              <p className="flex-1">Problemas no servidor</p>
-              <p className="text-accenttext-sm text-muted-foreground">
-                {error ?? 'Erro no servidor do gnomo'}
-              </p>
-            </div>
-
-            <GnomeMessedUp className="size-10" />
-          </div>
-        ),
-        priority: 'high',
-        // positionerProps: {
-        //   className: 'absolute top-0',
-        // },
-      })
+    if (
+      ['update', 'create', 'delete'].some((actionType) => action.type.includes(actionType)) &&
+      action.type.includes('/fulfilled')
+    ) {
+      mapActionTypeToSuccessToast(action.type)
     }
+
+    if (action.type.includes('/rejected')) {
+      mapActionToErrorToast(action)
+    }
+
     return next(action)
   }

@@ -2,7 +2,7 @@ import { type Action, combineReducers, configureStore, type Reducer } from '@red
 
 import entities, { type EntitiesState, initialState as entitiesInitialState } from './entities'
 import feature, { type FeatureState, initialState as featureInitialState } from './feature'
-import { errorMiddleware, errorToastMiddleware, printMiddleware } from './middlewares'
+import { errorMiddleware, asyncActionsToastMiddleware, printMiddleware } from './middlewares'
 import ui, { initialState as uiInitialState, type UiState } from './ui'
 
 export type StoreState = {
@@ -36,7 +36,7 @@ export const store = configureStore({
   reducer: rootReducer,
   middleware: (getDefaultMiddleware) =>
     getDefaultMiddleware()
-      .concat([errorToastMiddleware])
+      .concat([asyncActionsToastMiddleware])
       .concat(import.meta.env.DEV ? [printMiddleware, errorMiddleware] : []),
   preloadedState: initialStoreState,
   devTools: import.meta.env.DEV,
