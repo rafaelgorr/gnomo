@@ -1,5 +1,4 @@
 import {
-  Button,
   Field,
   FieldError,
   FieldLabel,
@@ -9,10 +8,11 @@ import {
   InputGroupButton,
   InputGroupTextarea,
 } from '@gnomo/uikit'
-import { MoveDownIcon, MoveUpIcon, PlusIcon, TrashIcon } from 'lucide-react'
+import { MoveDownIcon, MoveUpIcon, TrashIcon } from 'lucide-react'
 import { Controller, useFieldArray, useFormContext } from 'react-hook-form'
 
 import type { RecipeSchema } from './schema'
+import { StickyAddButton } from './StickyAddButton'
 
 export function DirectionsForm() {
   const form = useFormContext<RecipeSchema>()
@@ -24,6 +24,7 @@ export function DirectionsForm() {
 
   return (
     <div className="flex flex-col gap-6">
+      <StickyAddButton onClick={() => append({ instruction: '' })}>Instrução</StickyAddButton>
       <div className="flex flex-col gap-4 justify-center">
         <div className="flex flex-col gap-1">
           {fields.map((field, index) => (
@@ -92,14 +93,6 @@ export function DirectionsForm() {
             />
           ))}
         </div>
-        <Button
-          className="self-end"
-          variant="outline"
-          size="icon"
-          onClick={() => append({ instruction: '' })}
-        >
-          <PlusIcon />
-        </Button>
       </div>
     </div>
   )
