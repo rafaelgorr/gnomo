@@ -1,4 +1,5 @@
 services:
+  # Local services
   local_db:
     image: postgres:18
     container_name: gnome-local-db
@@ -12,6 +13,18 @@ services:
       - "5438:5432"
     volumes:
       - gnome_local_db_data:/var/lib/postgresql
+  local_redis:
+    image: redis:latest
+    container_name: gnomo-local-redis
+    restart: unless-stopped
+    command: redis-server --maxmemory 8mb --maxmemory-policy allkeys-lru
+    ports:
+      - "6379:6379"
+    volumes:
+      - gnome_local_redis_data:/data
+    environment:
+      - REDIS_ARGS=--requirepass your_strong_password --appendonly yes
+  # Test services
   test_db:
     image: postgres:18
     container_name: gnome-test-db
@@ -25,6 +38,18 @@ services:
       - "5439:5432"
     volumes:
       - gnome_test_db_data:/var/lib/postgresql
+  test_redis:
+    image: redis:latest
+    container_name: gnomo-test-redis
+    restart: unless-stopped
+    command: redis-server --maxmemory 8mb --maxmemory-policy allkeys-lru
+    ports:
+      - "6380:6379"
+    volumes:
+      - gnome_test_redis_data:/data
+    environment:
+      - REDIS_ARGS=--requirepass your_strong_password --appendonly yes
+  # Production services
   front:
     build:
       context: .
@@ -54,17 +79,6 @@ services:
       interval: 5s
       timeout: 5s
       retries: 10
-  redis:
-    image: redis:latest
-    container_name: gnomo-redis
-    restart: unless-stopped
-    command: redis-server --maxmemory 8mb --maxmemory-policy allkeys-lru
-    ports:
-      - "6381:6379"
-    volumes:
-      - gnome_redis_data:/data
-    environment:
-      - REDIS_ARGS=--requirepass your_strong_password --appendonly yes
   back:
     build:
       context: .
@@ -88,15 +102,15 @@ services:
     ports:
       - "8086:8086"
     restart: unless-stopped
-  local_redis:
+  redis:
     image: redis:latest
-    container_name: gnomo-local-redis
+    container_name: gnomo-redis
     restart: unless-stopped
     command: redis-server --maxmemory 8mb --maxmemory-policy allkeys-lru
     ports:
-      - "6379:6379"
+      - "6381:6379"
     volumes:
-      - gnome_local_redis_data:/data
+      - gnome_redis_data:/data
     environment:
       - REDIS_ARGS=--requirepass your_strong_password --appendonly yes
 
@@ -105,6 +119,8 @@ volumes:
   gnome_local_db_data:
   gnome_test_db_data:
   gnome_local_redis_data:
+    driver: local
+  gnome_test_redis_data:
     driver: local
   gnome_redis_data:
     driver: local
