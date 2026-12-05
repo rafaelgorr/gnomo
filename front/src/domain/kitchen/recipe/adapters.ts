@@ -32,6 +32,19 @@ export const mapRecipeToDomain = (recipe: components['schemas']['RecipeOutput'])
   directions: recipe.directions.map(mapRecipeStepToDomain),
 })
 
+export const mapListRecipeToDomain = (
+  recipe: components['schemas']['ListRecipeOutput'],
+): Recipe => ({
+  id: recipe.id,
+  name: recipe.name,
+  description: recipe.description,
+  cookTime: recipe.cook_time.toString(),
+  prepTime: recipe.prep_time.toString(),
+  createdAt: recipe.created_at,
+  directions: [],
+  ingredients: [],
+})
+
 //#region DOMAIN -> API
 
 const mapRecipeStepToApi = (

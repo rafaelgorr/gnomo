@@ -6,6 +6,7 @@ import { useEffect } from 'react'
 import { Page } from '@/components/Page'
 import { useAppDispatch } from '@/store/hooks'
 
+import { SearchRecipeInput } from '../../../components/SearchRecipeInput/SearchRecipeInput'
 import { useConnector } from './connector'
 
 export function Recipes() {
@@ -30,6 +31,7 @@ export function Recipes() {
     <Page>
       <Page.Title>Cozinha do gnomo</Page.Title>
       <Page.Content className="flex gap-2 flex-col pt-2" renderLoading={loadingSkelonts}>
+        <SearchRecipeInput />
         {recipes.map((recipe) => (
           <Item
             key={recipe.id}
