@@ -15,12 +15,11 @@ use back::{
 use sqlx::{Pool, Postgres};
 use tower::ServiceExt;
 
-use crate::common::{redis::spawn_redis_pool, spawn_app::spawn_app};
+use crate::common::spawn_app::spawn_app;
 
 #[sqlx::test]
 async fn update_recipe(pool: Pool<Postgres>) -> sqlx::Result<()> {
-    let (redis_pool, _) = spawn_redis_pool().await;
-    let app = spawn_app(&pool, &redis_pool).await;
+    let (app, redis_pool) = spawn_app(&pool).await;
 
     let recipe_repository = RecipeRepository::new(pool, redis_pool.clone());
 

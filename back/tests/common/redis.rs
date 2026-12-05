@@ -1,24 +1,12 @@
-use deadpool_redis::{Config, Pool, Runtime};
-use testcontainers::{ContainerAsync, runners::AsyncRunner};
-use testcontainers_modules::redis::Redis;
+use deadpool_redis::{Config, CreatePoolError, Pool, Runtime};
 
-pub async fn spawn_redis_pool() -> (Pool, ContainerAsync<Redis>) {
-    let container = Redis::default()
-        // .with_mapped_port(6379, REDIS_PORT.tcp())
-        .start()
-        .await
-        .expect("Failed to start Redis container");
+pub async fn spawn_redis_connection_pool() -> Result<Pool, CreatePoolError> {
+    let redis_url = String::from("redis://127.0.0.1:6380/");
 
-    let host = container.get_host().await.expect("Redis host");
-    let port = container
-        .get_host_port_ipv4(6379)
-        .await
-        .expect("Redis port");
-
-    let cfg = Config::from_url(format!("redis://{host}:{port}/"));
-    let pool = cfg
+    let config = Config::from_url(redis_url);
+    let pool = config
         .create_pool(Some(Runtime::Tokio1))
         .expect("Failed to create Redis pool");
 
-    (pool, container)
+    Ok(pool)
 }
