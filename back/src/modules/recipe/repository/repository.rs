@@ -8,12 +8,7 @@ use crate::{
     modules::recipe::dto::dtos::{IngredientDto, StepDto},
 };
 
-use super::{
-    adapters::GetRecipesAggragate,
-    structs::{
-        GetDbRecipe, GetRecipeRepositoryResult, RepoDbRecipeParams, RepoSearchRecipesParams,
-    },
-};
+use super::structs::{GetRecipeRepositoryResult, RepoDbRecipeParams, RepoSearchRecipesParams};
 
 pub struct RecipeRepository {
     db_pool: Pool<Postgres>,
@@ -46,11 +41,9 @@ impl RecipeRepository {
                 R.deleted_at as "deleted_at: chrono::NaiveDateTime"
               FROM kitchen.db_recipe R
               WHERE R.deleted_at IS NULL
-                AND ($1::text IS NULL OR R.name ILIKE '%' || $1 || '%')
-                AND ($2::text IS NULL OR R.description ILIKE '%' || $2 || '%')
+                AND (R.name ILIKE '%' || $1 || '%' OR R.description ILIKE '%' || $1 || '%')                
             "#,
-            params.name,
-            params.description
+            params.matcher
         )
         .fetch_all(&self.db_pool);
 
@@ -62,7 +55,7 @@ impl RecipeRepository {
         Ok(recipes)
     }
 
-    pub async fn get_recipes(&self) -> Result<Vec<GetDbRecipe>, AppError> {
+    pub async fn get_recipes(&self) -> Result<Vec<DbRecipe>, AppError> {
         let query = sqlx::query_as!(
             DbRecipe,
             r#"
@@ -86,17 +79,7 @@ impl RecipeRepository {
             Err(error) => return Err(AppError::Database(error)),
         };
 
-        let recipe_ids = recipes.iter().map(|recipe| recipe.id).collect();
-
-        let ingredients = self.get_ingredients_by_recipes(&recipe_ids).await?;
-
-        let directions = self.get_directions_by_recipes(&recipe_ids).await?;
-
-        Ok(Vec::from(GetRecipesAggragate {
-            recipes,
-            ingredients,
-            directions,
-        }))
+        Ok(recipes)
     }
 
     pub async fn get_ingredients_by_recipe_id(

@@ -22,15 +22,9 @@ pub async fn get_recipes(
 ) -> Result<Json<GetRecipesResponse>, AppError> {
     let recipes = state.recipe_service.get_recipes().await?;
 
-    let response = recipes
+    let response: Vec<ListRecipeOutput> = recipes
         .into_iter()
-        .map(|get_db_recipe| {
-            RecipeOutput::from(RecipeAggragate {
-                recipe: get_db_recipe.recipe,
-                ingredients: get_db_recipe.ingredients,
-                directions: get_db_recipe.directions,
-            })
-        })
+        .map(|recipe| ListRecipeOutput::from(recipe))
         .collect();
 
     Ok(Json(GetRecipesResponse { recipes: response }))
@@ -61,10 +55,10 @@ pub async fn search_recipes(
     State(state): State<AppState>,
     Query(params): Query<SearchRecipesDto>,
 ) -> Result<Json<SearchRecipesResponse>, AppError> {
-    let SearchRecipesDto { name, description } = params;
+    let SearchRecipesDto { matcher } = params;
     let recipes = state
         .recipe_service
-        .search_recipes(RepoSearchRecipesParams { name, description })
+        .search_recipes(RepoSearchRecipesParams { matcher })
         .await?;
 
     let response: Vec<ListRecipeOutput> = recipes

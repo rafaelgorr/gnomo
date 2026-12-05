@@ -8,9 +8,7 @@ use crate::{
 
 use super::{
     dto::dtos::{IngredientDto, RecipeDto, StepDto},
-    repository::structs::{
-        GetDbRecipe, GetRecipeRepositoryResult, RepoDbRecipeParams, RepoSearchRecipesParams,
-    },
+    repository::structs::{GetRecipeRepositoryResult, RepoDbRecipeParams, RepoSearchRecipesParams},
 };
 
 pub struct RecipeService {
@@ -57,7 +55,7 @@ impl RecipeService {
         Ok(recipes)
     }
 
-    pub async fn get_recipes(&self) -> Result<Vec<GetDbRecipe>, AppError> {
+    pub async fn get_recipes(&self) -> Result<Vec<DbRecipe>, AppError> {
         let recipes = self.recipe_repository.get_recipes().await?;
 
         Ok(recipes)

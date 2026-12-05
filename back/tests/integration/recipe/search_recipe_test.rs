@@ -64,7 +64,7 @@ async fn search_recipes_by_name(pool: Pool<Postgres>) -> sqlx::Result<()> {
 
     let request = Request::builder()
         .method(http::Method::GET)
-        .uri("/api/kitchen/recipes/search?name=icke")
+        .uri("/api/kitchen/recipes/search?matcher=icke")
         .body(Body::empty())
         .unwrap();
 
@@ -142,7 +142,7 @@ async fn search_recipes_by_description(pool: Pool<Postgres>) -> sqlx::Result<()>
 
     let request = Request::builder()
         .method(http::Method::GET)
-        .uri("/api/kitchen/recipes/search?description=scri")
+        .uri("/api/kitchen/recipes/search?matcher=scri")
         .body(Body::empty())
         .unwrap();
 

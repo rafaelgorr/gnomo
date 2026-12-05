@@ -49,7 +49,7 @@ pub struct GetRecipeResponse {
 /// GetRecipesResponse
 #[derive(Debug, Clone, Serialize, Deserialize)]
 pub struct GetRecipesResponse {
-    pub recipes: Vec<RecipeOutput>,
+    pub recipes: Vec<ListRecipeOutput>,
 }
 
 /// Ingredient
