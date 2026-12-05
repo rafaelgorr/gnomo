@@ -1,4 +1,4 @@
-import { createEntityAdapter, createSlice } from '@reduxjs/toolkit'
+import { createEntityAdapter, createSlice, type EntityState } from '@reduxjs/toolkit'
 
 import type { Recipe } from '@/domain'
 import { kitchenActions } from '@/store/feature/kitchen/actions'
@@ -8,8 +8,14 @@ export const adapter = createEntityAdapter<Recipe, string>({
   selectId: (recipe) => recipe.id,
 })
 
-export const initialState = {
+type KitchenState = {
+  recipes: EntityState<Recipe, string>
+  matchedRecipesIds: Record<string, string[]>
+}
+
+export const initialState: KitchenState = {
   recipes: adapter.getInitialState(),
+  matchedRecipesIds: {},
 }
 
 const slice = createSlice({
@@ -20,6 +26,10 @@ const slice = createSlice({
     builder
       .addCase(kitchenActions.getRecipes.fulfilled, (state, action) => {
         adapter.addMany(state.recipes, action.payload)
+      })
+      .addCase(kitchenActions.searchRecipes.fulfilled, (state, action) => {
+        adapter.upsertMany(state.recipes, action.payload)
+        state.matchedRecipesIds[action.meta.arg.matcher] = action.payload.map((recipe) => recipe.id)
       })
       .addCase(kitchenActions.getRecipe.fulfilled, (state, action) => {
         adapter.addOne(state.recipes, action.payload)

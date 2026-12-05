@@ -1,5 +1,6 @@
 import {
   mapCreateRecipeToApi,
+  mapListRecipeToDomain,
   type MapRecipeToApiParams,
   mapRecipeToDomain,
   type Recipe,
@@ -19,7 +20,25 @@ export type GetRecipes = {
 export const getRecipes = async (): Promise<GetRecipes['output']> => {
   const { data } = await api.get<GetRecipesResponse>('/api/kitchen/recipes')
 
-  return data.recipes.map(mapRecipeToDomain)
+  return data.recipes.map(mapListRecipeToDomain)
+}
+
+export type SearchRecipesResponse =
+  paths['/api/kitchen/recipes/search']['get']['responses']['200']['content']['application/json']
+
+export type SearchRecipes = {
+  input: { matcher: string }
+  output: Recipe[]
+}
+
+export const searchRecipes = async (
+  input: SearchRecipes['input'],
+): Promise<GetRecipes['output']> => {
+  const { data } = await api.get<GetRecipesResponse>('/api/kitchen/recipes/search', {
+    params: input,
+  })
+
+  return data.recipes.map(mapListRecipeToDomain)
 }
 
 export type GetRecipe = {

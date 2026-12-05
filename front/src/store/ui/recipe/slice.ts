@@ -8,10 +8,12 @@ type FormState = {
 }
 
 export interface State {
+  matcher: string
   formState: FormState
 }
 
 export const initialState: State = {
+  matcher: '',
   formState: { open: false, type: 'recipe-data' },
 }
 
@@ -21,6 +23,9 @@ export const slice = createSlice({
   reducers: {
     setFormState: (state, action: PayloadAction<FormState>) => {
       state.formState = action.payload
+    },
+    setMatcher: (state, action: PayloadAction<string>) => {
+      state.matcher = action.payload
     },
   },
 })

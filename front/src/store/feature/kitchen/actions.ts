@@ -14,6 +14,18 @@ export const kitchenActions = {
       return thunkApi.rejectWithValue(e)
     }
   }),
+  searchRecipes: createAsyncThunk(
+    `${prefix}/searchRecipes`,
+    async (input: kitchenApi.SearchRecipes['input'], thunkApi) => {
+      try {
+        const result = await kitchenApi.searchRecipes(input)
+
+        return result
+      } catch (e) {
+        return thunkApi.rejectWithValue(e)
+      }
+    },
+  ),
   getRecipe: createAsyncThunk(
     `${prefix}/getRecipe`,
     async (params: kitchenApi.GetRecipe['input'], thunkApi) => {

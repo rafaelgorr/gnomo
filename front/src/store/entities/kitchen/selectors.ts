@@ -7,3 +7,5 @@ const adapterSelectors = adapter.getSelectors<StoreState>((state) => state.entit
 export const getRecipes = adapterSelectors.selectAll
 
 export const getRecipe = adapterSelectors.selectById
+
+export const getMatchedRecipes = (state: StoreState) => state.entities.kitchen.matchedRecipesIds
