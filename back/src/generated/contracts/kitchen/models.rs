@@ -59,6 +59,17 @@ pub struct Ingredient {
     pub description: String,
 }
 
+/// The template for picking properties.
+#[derive(Debug, Clone, Serialize, Deserialize)]
+pub struct ListRecipeOutput {
+    pub id: String,
+    pub name: String,
+    pub description: Option<String>,
+    pub prep_time: i64,
+    pub cook_time: i64,
+    pub created_at: DateTime<Utc>,
+}
+
 /// RecipeOutput
 #[derive(Debug, Clone, Serialize, Deserialize)]
 pub struct RecipeOutput {
@@ -77,6 +88,12 @@ pub struct RecipeOutput {
 pub struct RecipeStep {
     pub id: String,
     pub instruction: String,
+}
+
+/// SearchRecipesResponse
+#[derive(Debug, Clone, Serialize, Deserialize)]
+pub struct SearchRecipesResponse {
+    pub recipes: Vec<ListRecipeOutput>,
 }
 
 /// The template for omitting properties.
@@ -133,6 +150,11 @@ pub struct RecipesListResponse200 {
 #[derive(Debug, Clone, Deserialize)]
 pub struct RecipesCreateResponse200 {
     pub body: CreateRecipeResponse,
+}
+/// The request has succeeded.
+#[derive(Debug, Clone, Deserialize)]
+pub struct RecipesSearchResponse200 {
+    pub body: SearchRecipesResponse,
 }
 /// The request has succeeded.
 #[derive(Debug, Clone, Deserialize)]

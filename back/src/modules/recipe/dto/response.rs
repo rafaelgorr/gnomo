@@ -1,6 +1,6 @@
 use serde::Serialize;
 
-use crate::contracts::kitchen::models::{Ingredient, RecipeOutput, RecipeStep};
+use crate::contracts::kitchen::models::{Ingredient, ListRecipeOutput, RecipeOutput, RecipeStep};
 use crate::models::db_ingredient::DbIngredient;
 use crate::models::db_recipe::DbRecipe;
 use crate::models::db_recipe_step::DbRecipeStep;
@@ -49,6 +49,19 @@ impl From<RecipeAggragate> for RecipeOutput {
                 .into_iter()
                 .map(|step| RecipeStep::from(step))
                 .collect(),
+        }
+    }
+}
+
+impl From<DbRecipe> for ListRecipeOutput {
+    fn from(value: DbRecipe) -> Self {
+        Self {
+            id: value.id.to_string(),
+            name: value.name,
+            description: value.description,
+            cook_time: value.cook_time as i64,
+            prep_time: value.prep_time as i64,
+            created_at: value.created_at.and_utc(),
         }
     }
 }

@@ -45,3 +45,8 @@ impl RepoDbRecipeParams {
 
 #[derive(Serialize, Deserialize, Debug)]
 pub struct GetRecipeRepositoryResult(pub DbRecipe, pub Vec<DbIngredient>, pub Vec<DbRecipeStep>);
+
+pub struct RepoSearchRecipesParams {
+    pub name: Option<String>,
+    pub description: Option<String>,
+}

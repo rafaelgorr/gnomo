@@ -1,15 +1,19 @@
 use axum::{
     Json,
-    extract::{Path, State},
+    extract::{Path, Query, State},
 };
 use uuid::Uuid;
 
 use crate::{
     app_error::AppError,
     app_state::AppState,
-    contracts::kitchen::models::{GetRecipeResponse, GetRecipesResponse, RecipeOutput},
+    contracts::kitchen::models::{
+        GetRecipeResponse, GetRecipesResponse, ListRecipeOutput, RecipeOutput,
+        SearchRecipesResponse,
+    },
     modules::recipe::{
-        dto::response::RecipeAggragate, repository::structs::GetRecipeRepositoryResult,
+        dto::{response::RecipeAggragate, search::SearchRecipesDto},
+        repository::structs::{GetRecipeRepositoryResult, RepoSearchRecipesParams},
     },
 };
 
@@ -51,4 +55,22 @@ pub async fn get_recipe(
     Ok(Json(GetRecipeResponse {
         recipe: recipe_response,
     }))
+}
+
+pub async fn search_recipes(
+    State(state): State<AppState>,
+    Query(params): Query<SearchRecipesDto>,
+) -> Result<Json<SearchRecipesResponse>, AppError> {
+    let SearchRecipesDto { name, description } = params;
+    let recipes = state
+        .recipe_service
+        .search_recipes(RepoSearchRecipesParams { name, description })
+        .await?;
+
+    let response: Vec<ListRecipeOutput> = recipes
+        .into_iter()
+        .map(|recipe| ListRecipeOutput::from(recipe))
+        .collect();
+
+    Ok(Json(SearchRecipesResponse { recipes: response }))
 }

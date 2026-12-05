@@ -10,7 +10,9 @@ use crate::{
 
 use super::{
     adapters::GetRecipesAggragate,
-    structs::{GetDbRecipe, GetRecipeRepositoryResult, RepoDbRecipeParams},
+    structs::{
+        GetDbRecipe, GetRecipeRepositoryResult, RepoDbRecipeParams, RepoSearchRecipesParams,
+    },
 };
 
 pub struct RecipeRepository {
@@ -24,6 +26,40 @@ impl RecipeRepository {
             db_pool,
             redis_pool,
         }
+    }
+
+    pub async fn seach_recipes(
+        &self,
+        params: RepoSearchRecipesParams,
+    ) -> Result<Vec<DbRecipe>, AppError> {
+        let query = sqlx::query_as!(
+            DbRecipe,
+            r#"
+              SELECT
+                R.id,
+                R.name,
+                R.description,
+                R.cook_time,
+                R.prep_time,
+                R.created_at as "created_at: chrono::NaiveDateTime",
+                R.updated_at as "updated_at: chrono::NaiveDateTime",
+                R.deleted_at as "deleted_at: chrono::NaiveDateTime"
+              FROM kitchen.db_recipe R
+              WHERE R.deleted_at IS NULL
+                AND ($1::text IS NULL OR R.name ILIKE '%' || $1 || '%')
+                AND ($2::text IS NULL OR R.description ILIKE '%' || $2 || '%')
+            "#,
+            params.name,
+            params.description
+        )
+        .fetch_all(&self.db_pool);
+
+        let recipes = match query.await {
+            Ok(recipes) => recipes,
+            Err(error) => return Err(AppError::Database(error)),
+        };
+
+        Ok(recipes)
     }
 
     pub async fn get_recipes(&self) -> Result<Vec<GetDbRecipe>, AppError> {

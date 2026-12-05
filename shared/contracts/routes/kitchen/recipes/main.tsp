@@ -13,6 +13,10 @@ interface Recipes {
   list(): GetRecipesResponse;
 
   @get
+  @route("/search")
+  search(@query name?: string, @query description?: string): SearchRecipesResponse;
+
+  @get
   @route("/{id}")
   get(@path id: string): GetRecipeResponse;
 
