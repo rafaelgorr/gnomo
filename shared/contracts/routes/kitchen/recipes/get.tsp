@@ -7,7 +7,7 @@ model ListRecipeOutput is PickProperties<
 >;
 
 model GetRecipesResponse {
-  recipes: RecipeOutput[];
+  recipes: ListRecipeOutput[];
 }
 
 model GetRecipeResponse {
