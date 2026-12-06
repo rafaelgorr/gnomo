@@ -27,6 +27,7 @@ export {
   AvatarGroupCount,
   AvatarImage,
 } from './src/components/ui/avatar'
+export { Badge, badgeVariants } from './src/components/ui/badge'
 export { Button, buttonVariants } from './src/components/ui/button'
 export {
   ButtonGroup,

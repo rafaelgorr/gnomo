@@ -32,23 +32,25 @@ export function Recipes() {
       <Page.Title>Cozinha do gnomo</Page.Title>
       <Page.Content className="flex gap-2 flex-col pt-2" renderLoading={loadingSkelonts}>
         <SearchRecipeInput />
-        {recipes.map((recipe) => (
-          <Item
-            key={recipe.id}
-            variant="outline"
-            onClick={() =>
-              navigate({ to: '/kitchen/recipes/$recipeId', params: { recipeId: recipe.id } })
-            }
-          >
-            <ItemContent>
-              <ItemTitle>{recipe.name}</ItemTitle>
-              <ItemDescription>{recipe.description}</ItemDescription>
-            </ItemContent>
-            <ItemActions>
-              <ChevronRightIcon />
-            </ItemActions>
-          </Item>
-        ))}
+        {recipes.map((recipe) => {
+          return (
+            <Item
+              key={recipe.id}
+              variant="outline"
+              onClick={() =>
+                navigate({ to: '/kitchen/recipes/$recipeId', params: { recipeId: recipe.id } })
+              }
+            >
+              <ItemContent>
+                <ItemTitle className="flex gap-1">{recipe.name}</ItemTitle>
+                <ItemDescription>{recipe.description}</ItemDescription>
+              </ItemContent>
+              <ItemActions>
+                <ChevronRightIcon />
+              </ItemActions>
+            </Item>
+          )
+        })}
       </Page.Content>
     </Page>
   )
