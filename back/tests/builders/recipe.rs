@@ -4,8 +4,9 @@ use back::modules::recipe::{
         repository::RecipeRepository, structs::RepoDbRecipeParams, types::CreateRecipeResult,
     },
 };
+use sqlx::{Pool, Postgres};
 
-use super::traits::{TestBuilder, TestPoolConnections};
+use super::traits::TestBuilder;
 
 pub struct RecipeBuilder {
     recipe: RecipeDto,
@@ -38,12 +39,12 @@ impl TestBuilder<RecipeDto, CreateRecipeResult> for RecipeBuilder {
         }
     }
 
-    async fn build(&self, pools: &TestPoolConnections) -> Result<CreateRecipeResult, sqlx::Error> {
-        let TestPoolConnections {
-            db_pool,
-            redis_pool,
-        } = pools;
-        let recipe_repository = RecipeRepository::new(db_pool.clone(), redis_pool.clone());
+    async fn build(
+        &self,
+        db_pool: &Pool<Postgres>,
+        redis_pool: &deadpool_redis::Pool,
+    ) -> Result<CreateRecipeResult, sqlx::Error> {
+        let recipe_repository = RecipeRepository::new(db_pool, redis_pool);
 
         let (recipe, ingredients, directions) = recipe_repository
             .create_recipe(RepoDbRecipeParams::new(

@@ -19,10 +19,10 @@ pub struct RecipeRepository {
 }
 
 impl RecipeRepository {
-    pub fn new(db_pool: Pool<Postgres>, redis_pool: deadpool_redis::Pool) -> Self {
+    pub fn new(db_pool: &Pool<Postgres>, redis_pool: &deadpool_redis::Pool) -> Self {
         Self {
-            db_pool,
-            redis_pool,
+            db_pool: db_pool.clone(),
+            redis_pool: redis_pool.clone(),
         }
     }
 

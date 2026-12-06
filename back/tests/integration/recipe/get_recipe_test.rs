@@ -11,10 +11,7 @@ use sqlx::{Pool, Postgres};
 use tower::ServiceExt;
 
 use crate::{
-    builders::{
-        recipe::RecipeBuilder,
-        traits::{TestBuilder, TestPoolConnections},
-    },
+    builders::{recipe::RecipeBuilder, traits::TestBuilder},
     common::spawn_app::{SpawnAppResult, TestResult, spawn_app},
 };
 
@@ -40,10 +37,7 @@ async fn get_recipes(pool: Pool<Postgres>) -> TestResult {
     .with_ingredient(&ingredient_description_2)
     .with_step(&step_1_instruction)
     .with_step(&step_2_instruction)
-    .build(&TestPoolConnections {
-        db_pool: pool,
-        redis_pool,
-    })
+    .build(&pool, &redis_pool)
     .await?;
 
     let request = Request::builder()
@@ -103,10 +97,10 @@ async fn get_recipes(pool: Pool<Postgres>) -> TestResult {
 async fn get_recipe(pool: Pool<Postgres>) -> TestResult {
     let SpawnAppResult { app, redis_pool } = spawn_app(&pool).await;
 
-    let test_pools = TestPoolConnections {
-        db_pool: pool,
-        redis_pool: redis_pool.clone(),
-    };
+    // let test_pools = TestPoolConnections {
+    //     db_pool: pool,
+    //     redis_pool: redis_pool.clone(),
+    // };
 
     let ingredient_description_1 =
         "8 ounces frozen chopped spinach, thawed, or 1 pound ground beef".to_string();
@@ -126,7 +120,7 @@ async fn get_recipe(pool: Pool<Postgres>) -> TestResult {
     .with_ingredient(&ingredient_description_2)
     .with_step(&step_1_instruction)
     .with_step(&step_2_instruction)
-    .build(&test_pools)
+    .build(&pool, &redis_pool)
     .await?;
 
     let request = Request::builder()

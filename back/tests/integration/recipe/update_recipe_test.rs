@@ -13,10 +13,7 @@ use sqlx::{Pool, Postgres};
 use tower::ServiceExt;
 
 use crate::{
-    builders::{
-        recipe::RecipeBuilder,
-        traits::{TestBuilder, TestPoolConnections},
-    },
+    builders::{recipe::RecipeBuilder, traits::TestBuilder},
     common::spawn_app::{SpawnAppResult, TestResult, spawn_app},
 };
 
@@ -30,10 +27,7 @@ async fn update_recipe(pool: Pool<Postgres>) -> TestResult {
         prep_time: 60,
         cook_time: 30,
     })
-    .build(&TestPoolConnections {
-        db_pool: pool,
-        redis_pool,
-    })
+    .build(&pool, &redis_pool)
     .await?;
 
     let new_recipe = UpdateRecipeInput {

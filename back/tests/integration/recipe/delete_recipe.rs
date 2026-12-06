@@ -7,10 +7,7 @@ use sqlx::{Pool, Postgres};
 use tower::ServiceExt;
 
 use crate::{
-    builders::{
-        recipe::RecipeBuilder,
-        traits::{TestBuilder, TestPoolConnections},
-    },
+    builders::{recipe::RecipeBuilder, traits::TestBuilder},
     common::spawn_app::{SpawnAppResult, TestResult, spawn_app},
 };
 
@@ -36,10 +33,7 @@ async fn delete_recipe(pool: Pool<Postgres>) -> TestResult {
     .with_ingredient(&ingredient_description_2)
     .with_step(&step_1_instruction)
     .with_step(&step_2_instruction)
-    .build(&TestPoolConnections {
-        db_pool: pool,
-        redis_pool,
-    })
+    .build(&pool, &redis_pool)
     .await?;
 
     let request = Request::builder()

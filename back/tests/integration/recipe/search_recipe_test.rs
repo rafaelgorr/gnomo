@@ -9,10 +9,7 @@ use sqlx::{Pool, Postgres};
 use tower::ServiceExt;
 
 use crate::{
-    builders::{
-        recipe::RecipeBuilder,
-        traits::{TestBuilder, TestPoolConnections},
-    },
+    builders::{recipe::RecipeBuilder, traits::TestBuilder},
     common::spawn_app::{SpawnAppResult, TestResult, spawn_app},
 };
 
@@ -20,18 +17,13 @@ use crate::{
 async fn search_recipes_by_name(pool: Pool<Postgres>) -> TestResult {
     let SpawnAppResult { app, redis_pool } = spawn_app(&pool).await;
 
-    let test_pools = TestPoolConnections {
-        db_pool: pool,
-        redis_pool,
-    };
-
     RecipeBuilder::new(RecipeDto {
         name: String::from("Recipe 1"),
         description: Some(String::from("This is a test recipe 1")),
         prep_time: 30,
         cook_time: 30,
     })
-    .build(&test_pools)
+    .build(&pool, &redis_pool)
     .await?;
 
     RecipeBuilder::new(RecipeDto {
@@ -40,7 +32,7 @@ async fn search_recipes_by_name(pool: Pool<Postgres>) -> TestResult {
         prep_time: 30,
         cook_time: 30,
     })
-    .build(&test_pools)
+    .build(&pool, &redis_pool)
     .await?;
 
     let (recipe, _, _) = RecipeBuilder::new(RecipeDto {
@@ -49,7 +41,7 @@ async fn search_recipes_by_name(pool: Pool<Postgres>) -> TestResult {
         prep_time: 90,
         cook_time: 60,
     })
-    .build(&test_pools)
+    .build(&pool, &redis_pool)
     .await?;
 
     let request = Request::builder()
@@ -86,18 +78,13 @@ async fn search_recipes_by_name(pool: Pool<Postgres>) -> TestResult {
 async fn search_recipes_by_description(pool: Pool<Postgres>) -> TestResult {
     let SpawnAppResult { app, redis_pool } = spawn_app(&pool).await;
 
-    let test_pools = TestPoolConnections {
-        db_pool: pool,
-        redis_pool,
-    };
-
     RecipeBuilder::new(RecipeDto {
         name: String::from("Recipe 1"),
         description: Some(String::from("This is a test recipe 1")),
         prep_time: 30,
         cook_time: 30,
     })
-    .build(&test_pools)
+    .build(&pool, &redis_pool)
     .await?;
 
     let (recipe_1, _, _) = RecipeBuilder::new(RecipeDto {
@@ -106,7 +93,7 @@ async fn search_recipes_by_description(pool: Pool<Postgres>) -> TestResult {
         prep_time: 30,
         cook_time: 30,
     })
-    .build(&test_pools)
+    .build(&pool, &redis_pool)
     .await?;
 
     let (recipe_2, _, _) = RecipeBuilder::new(RecipeDto {
@@ -115,7 +102,7 @@ async fn search_recipes_by_description(pool: Pool<Postgres>) -> TestResult {
         prep_time: 90,
         cook_time: 60,
     })
-    .build(&test_pools)
+    .build(&pool, &redis_pool)
     .await?;
 
     let request = Request::builder()
