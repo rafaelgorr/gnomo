@@ -32,7 +32,7 @@ const slice = createSlice({
         state.matchedRecipesIds[action.meta.arg.matcher] = action.payload.map((recipe) => recipe.id)
       })
       .addCase(kitchenActions.getRecipe.fulfilled, (state, action) => {
-        adapter.addOne(state.recipes, action.payload)
+        adapter.upsertOne(state.recipes, action.payload)
       })
       .addCase(kitchenActions.updateRecipe.fulfilled, (state, action) => {
         adapter.upsertOne(state.recipes, action.payload)

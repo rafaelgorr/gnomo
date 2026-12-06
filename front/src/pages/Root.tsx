@@ -4,7 +4,7 @@ import { useEffect } from 'react'
 
 import { BackButton } from '@/components/BackButton'
 
-import { AppSidebar } from '../components/AppSidebar/AppSidebar'
+import { AppSidebar } from '../components/AppSidebar'
 import { useConnector } from './connector'
 import { MobileSidebarTrigger } from './MobileSidebarTrigger'
 
