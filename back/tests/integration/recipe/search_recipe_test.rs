@@ -3,64 +3,54 @@ use axum::{
     http::{self, Request, StatusCode},
 };
 use back::{
-    contracts::kitchen::models::SearchRecipesResponse,
-    modules::recipe::{
-        dto::dtos::RecipeDto,
-        repository::{repository::RecipeRepository, structs::RepoDbRecipeParams},
-    },
+    contracts::kitchen::models::SearchRecipesResponse, modules::recipe::dto::dtos::RecipeDto,
 };
 use sqlx::{Pool, Postgres};
 use tower::ServiceExt;
 
-use crate::common::spawn_app::spawn_app;
+use crate::{
+    builders::{
+        recipe::RecipeBuilder,
+        traits::{TestBuilder, TestPoolConnections},
+    },
+    common::spawn_app::{SpawnAppResult, TestResult, spawn_app},
+};
 
 #[sqlx::test]
-async fn search_recipes_by_name(pool: Pool<Postgres>) -> sqlx::Result<()> {
-    let (app, redis_pool) = spawn_app(&pool).await;
+async fn search_recipes_by_name(pool: Pool<Postgres>) -> TestResult {
+    let SpawnAppResult { app, redis_pool } = spawn_app(&pool).await;
 
-    let recipe_repository = RecipeRepository::new(pool, redis_pool);
+    let test_pools = TestPoolConnections {
+        db_pool: pool,
+        redis_pool,
+    };
 
-    recipe_repository
-        .create_recipe(RepoDbRecipeParams::new(
-            RecipeDto {
-                name: String::from("Recipe 1"),
-                description: Some(String::from("This is a test recipe 1")),
-                prep_time: 30,
-                cook_time: 30,
-            },
-            vec![],
-            vec![],
-        ))
-        .await
-        .unwrap();
+    RecipeBuilder::new(RecipeDto {
+        name: String::from("Recipe 1"),
+        description: Some(String::from("This is a test recipe 1")),
+        prep_time: 30,
+        cook_time: 30,
+    })
+    .build(&test_pools)
+    .await?;
 
-    recipe_repository
-        .create_recipe(RepoDbRecipeParams::new(
-            RecipeDto {
-                name: String::from("Recipe 2"),
-                description: Some(String::from("This is a test recipe 2")),
-                prep_time: 30,
-                cook_time: 30,
-            },
-            vec![],
-            vec![],
-        ))
-        .await
-        .unwrap();
+    RecipeBuilder::new(RecipeDto {
+        name: String::from("Recipe 2"),
+        description: Some(String::from("This is a test recipe 2")),
+        prep_time: 30,
+        cook_time: 30,
+    })
+    .build(&test_pools)
+    .await?;
 
-    let (recipe, _, _) = recipe_repository
-        .create_recipe(RepoDbRecipeParams::new(
-            RecipeDto {
-                name: String::from("Chicken"),
-                description: Some(String::from("Chicken recipe")),
-                prep_time: 90,
-                cook_time: 60,
-            },
-            vec![],
-            vec![],
-        ))
-        .await
-        .unwrap();
+    let (recipe, _, _) = RecipeBuilder::new(RecipeDto {
+        name: String::from("Chicken"),
+        description: Some(String::from("Chicken recipe")),
+        prep_time: 90,
+        cook_time: 60,
+    })
+    .build(&test_pools)
+    .await?;
 
     let request = Request::builder()
         .method(http::Method::GET)
@@ -93,52 +83,40 @@ async fn search_recipes_by_name(pool: Pool<Postgres>) -> sqlx::Result<()> {
 }
 
 #[sqlx::test]
-async fn search_recipes_by_description(pool: Pool<Postgres>) -> sqlx::Result<()> {
-    let (app, redis_pool) = spawn_app(&pool).await;
+async fn search_recipes_by_description(pool: Pool<Postgres>) -> TestResult {
+    let SpawnAppResult { app, redis_pool } = spawn_app(&pool).await;
 
-    let recipe_repository = RecipeRepository::new(pool, redis_pool);
+    let test_pools = TestPoolConnections {
+        db_pool: pool,
+        redis_pool,
+    };
 
-    recipe_repository
-        .create_recipe(RepoDbRecipeParams::new(
-            RecipeDto {
-                name: String::from("Recipe 1"),
-                description: Some(String::from("This is a test recipe 1")),
-                prep_time: 30,
-                cook_time: 30,
-            },
-            vec![],
-            vec![],
-        ))
-        .await
-        .unwrap();
+    RecipeBuilder::new(RecipeDto {
+        name: String::from("Recipe 1"),
+        description: Some(String::from("This is a test recipe 1")),
+        prep_time: 30,
+        cook_time: 30,
+    })
+    .build(&test_pools)
+    .await?;
 
-    let (recipe_1, _, _) = recipe_repository
-        .create_recipe(RepoDbRecipeParams::new(
-            RecipeDto {
-                name: String::from("Recipe 2"),
-                description: Some(String::from("This is a test recipe description")),
-                prep_time: 30,
-                cook_time: 30,
-            },
-            vec![],
-            vec![],
-        ))
-        .await
-        .unwrap();
+    let (recipe_1, _, _) = RecipeBuilder::new(RecipeDto {
+        name: String::from("Recipe 2"),
+        description: Some(String::from("This is a test recipe description")),
+        prep_time: 30,
+        cook_time: 30,
+    })
+    .build(&test_pools)
+    .await?;
 
-    let (recipe_2, _, _) = recipe_repository
-        .create_recipe(RepoDbRecipeParams::new(
-            RecipeDto {
-                name: String::from("Recipe"),
-                description: Some(String::from("Search for this description")),
-                prep_time: 90,
-                cook_time: 60,
-            },
-            vec![],
-            vec![],
-        ))
-        .await
-        .unwrap();
+    let (recipe_2, _, _) = RecipeBuilder::new(RecipeDto {
+        name: String::from("Recipe"),
+        description: Some(String::from("Search for this description")),
+        prep_time: 90,
+        cook_time: 60,
+    })
+    .build(&test_pools)
+    .await?;
 
     let request = Request::builder()
         .method(http::Method::GET)

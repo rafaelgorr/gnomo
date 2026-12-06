@@ -8,7 +8,10 @@ use crate::{
     modules::recipe::dto::dtos::{IngredientDto, StepDto},
 };
 
-use super::structs::{GetRecipeRepositoryResult, RepoDbRecipeParams, RepoSearchRecipesParams};
+use super::{
+    structs::{GetRecipeRepositoryResult, RepoDbRecipeParams, RepoSearchRecipesParams},
+    types::CreateRecipeResult,
+};
 
 pub struct RecipeRepository {
     db_pool: Pool<Postgres>,
@@ -296,7 +299,7 @@ impl RecipeRepository {
     pub async fn create_recipe(
         &self,
         db_recipe: RepoDbRecipeParams,
-    ) -> Result<(DbRecipe, Vec<DbIngredient>, Vec<DbRecipeStep>), AppError> {
+    ) -> Result<CreateRecipeResult, AppError> {
         let mut tx: Transaction<'_, Postgres> = self.db_pool.begin().await?;
 
         let RepoDbRecipeParams {

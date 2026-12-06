@@ -10,7 +10,7 @@ pub mod repository;
 pub mod routes;
 pub mod service;
 
-pub fn get_recipe_module(
+pub fn create_recipe_module(
     db_pool: Pool<Postgres>,
     redis_pool: deadpool_redis::Pool,
 ) -> Arc<RecipeService> {

@@ -9,6 +9,13 @@ use sqlx::{Pool, Postgres};
 
 use super::redis::spawn_redis_connection_pool;
 
+pub struct SpawnAppResult {
+    pub app: Router,
+    pub redis_pool: deadpool_redis::Pool,
+}
+
+pub type TestResult = Result<(), Box<dyn std::error::Error + Send + Sync>>;
+
 fn migration_dirs(path: impl AsRef<Path>) -> std::io::Result<Vec<PathBuf>> {
     let mut dirs = fs::read_dir(path)?
         .filter_map(Result::ok)
@@ -21,7 +28,7 @@ fn migration_dirs(path: impl AsRef<Path>) -> std::io::Result<Vec<PathBuf>> {
     Ok(dirs)
 }
 
-pub async fn spawn_app(pool: &Pool<Postgres>) -> (Router, deadpool_redis::Pool) {
+pub async fn spawn_app(pool: &Pool<Postgres>) -> SpawnAppResult {
     let dirs = migration_dirs(Path::new("../core/db/prisma/migrations")).unwrap();
 
     for dir in dirs {
@@ -43,5 +50,5 @@ pub async fn spawn_app(pool: &Pool<Postgres>) -> (Router, deadpool_redis::Pool) 
     };
 
     let app = create_app(&pool, &redis_pool).await;
-    (app, redis_pool)
+    SpawnAppResult { app, redis_pool }
 }

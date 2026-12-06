@@ -2,20 +2,21 @@ use axum::{
     body::Body,
     http::{self, Request, StatusCode},
 };
-use back::modules::recipe::{
-    dto::dtos::{IngredientDto, RecipeDto, StepDto},
-    repository::{repository::RecipeRepository, structs::RepoDbRecipeParams},
-};
+use back::modules::recipe::dto::dtos::RecipeDto;
 use sqlx::{Pool, Postgres};
 use tower::ServiceExt;
 
-use crate::common::spawn_app::spawn_app;
+use crate::{
+    builders::{
+        recipe::RecipeBuilder,
+        traits::{TestBuilder, TestPoolConnections},
+    },
+    common::spawn_app::{SpawnAppResult, TestResult, spawn_app},
+};
 
 #[sqlx::test]
-async fn delete_recipe(pool: Pool<Postgres>) -> sqlx::Result<()> {
-    let (app, redis_pool) = spawn_app(&pool).await;
-
-    let recipe_repository = RecipeRepository::new(pool, redis_pool);
+async fn delete_recipe(pool: Pool<Postgres>) -> TestResult {
+    let SpawnAppResult { app, redis_pool } = spawn_app(&pool).await;
 
     let ingredient_description_1 =
         "8 ounces frozen chopped spinach, thawed, or 1 pound ground beef".to_string();
@@ -25,29 +26,21 @@ async fn delete_recipe(pool: Pool<Postgres>) -> sqlx::Result<()> {
     let step_2_instruction =
         "Heat remaining 2 tablespoons oil in the same skillet over medium-high heat.".to_string();
 
-    let (recipe, _, _) = recipe_repository
-        .create_recipe(RepoDbRecipeParams::new(
-            RecipeDto {
-                name: String::from("Recipe 1"),
-                description: Some(String::from("This is a test recipe")),
-                prep_time: 90,
-                cook_time: 30,
-            },
-            vec![ingredient_description_1, ingredient_description_2]
-                .iter()
-                .map(|description| IngredientDto {
-                    description: description.clone(),
-                })
-                .collect(),
-            vec![step_1_instruction, step_2_instruction]
-                .iter()
-                .map(|instruction| StepDto {
-                    instruction: instruction.clone(),
-                })
-                .collect(),
-        ))
-        .await
-        .unwrap();
+    let (recipe, _, _) = RecipeBuilder::new(RecipeDto {
+        name: String::from("Recipe 1"),
+        description: Some(String::from("This is a test recipe")),
+        prep_time: 90,
+        cook_time: 30,
+    })
+    .with_ingredient(&ingredient_description_1)
+    .with_ingredient(&ingredient_description_2)
+    .with_step(&step_1_instruction)
+    .with_step(&step_2_instruction)
+    .build(&TestPoolConnections {
+        db_pool: pool,
+        redis_pool,
+    })
+    .await?;
 
     let request = Request::builder()
         .method(http::Method::DELETE)

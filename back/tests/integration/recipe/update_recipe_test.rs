@@ -7,35 +7,34 @@ use back::{
         UpdateIngredientInput, UpdateRecipeInput, UpdateRecipeRequest, UpdateRecipeResponse,
         UpdateRecipeStepInput,
     },
-    modules::recipe::{
-        dto::dtos::RecipeDto,
-        repository::{repository::RecipeRepository, structs::RepoDbRecipeParams},
-    },
+    modules::recipe::dto::dtos::RecipeDto,
 };
 use sqlx::{Pool, Postgres};
 use tower::ServiceExt;
 
-use crate::common::spawn_app::spawn_app;
+use crate::{
+    builders::{
+        recipe::RecipeBuilder,
+        traits::{TestBuilder, TestPoolConnections},
+    },
+    common::spawn_app::{SpawnAppResult, TestResult, spawn_app},
+};
 
 #[sqlx::test]
-async fn update_recipe(pool: Pool<Postgres>) -> sqlx::Result<()> {
-    let (app, redis_pool) = spawn_app(&pool).await;
+async fn update_recipe(pool: Pool<Postgres>) -> TestResult {
+    let SpawnAppResult { app, redis_pool } = spawn_app(&pool).await;
 
-    let recipe_repository = RecipeRepository::new(pool, redis_pool.clone());
-
-    let (recipe, _, _) = recipe_repository
-        .create_recipe(RepoDbRecipeParams::new(
-            RecipeDto {
-                name: String::from("Recipe 1"),
-                description: Some(String::from("This is a test recipe")),
-                prep_time: 60,
-                cook_time: 30,
-            },
-            vec![],
-            vec![],
-        ))
-        .await
-        .unwrap();
+    let (recipe, _, _) = RecipeBuilder::new(RecipeDto {
+        name: String::from("Recipe 1"),
+        description: Some(String::from("This is a test recipe")),
+        prep_time: 60,
+        cook_time: 30,
+    })
+    .build(&TestPoolConnections {
+        db_pool: pool,
+        redis_pool,
+    })
+    .await?;
 
     let new_recipe = UpdateRecipeInput {
         name: "New recipe".to_string(),

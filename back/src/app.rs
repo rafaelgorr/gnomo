@@ -18,7 +18,7 @@ use tower_http::cors::CorsLayer;
 
 pub async fn create_app(db_pool: &Pool<Postgres>, redis_pool: &deadpool_redis::Pool) -> Router {
     let app_state = AppState {
-        recipe_service: modules::recipe::get_recipe_module(db_pool.clone(), redis_pool.clone()),
+        recipe_service: modules::recipe::create_recipe_module(db_pool.clone(), redis_pool.clone()),
     };
 
     let allowed_origin = "http://localhost:3030"

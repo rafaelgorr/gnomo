@@ -9,11 +9,11 @@ use back::contracts::kitchen::models::{
 use sqlx::{Pool, Postgres};
 use tower::ServiceExt;
 
-use crate::common::spawn_app::spawn_app;
+use crate::common::spawn_app::{SpawnAppResult, TestResult, spawn_app};
 
 #[sqlx::test]
-async fn create_recipe(pool: Pool<Postgres>) -> sqlx::Result<()> {
-    let (app, _redis_pool) = spawn_app(&pool).await;
+async fn create_recipe(pool: Pool<Postgres>) -> TestResult {
+    let SpawnAppResult { app, .. } = spawn_app(&pool).await;
 
     let recipe_name = "New recipe".to_string();
     let recipe_description = "New recipe description".to_string();

@@ -4,25 +4,23 @@ use axum::{
 };
 use back::{
     contracts::kitchen::models::{GetRecipeResponse, GetRecipesResponse},
-    modules::recipe::{
-        dto::dtos::{IngredientDto, RecipeDto, StepDto},
-        repository::{
-            repository::RecipeRepository,
-            structs::{GetRecipeRepositoryResult, RepoDbRecipeParams},
-        },
-    },
+    modules::recipe::{dto::dtos::RecipeDto, repository::structs::GetRecipeRepositoryResult},
 };
-use redis::{AsyncCommands, RedisError};
+use redis::AsyncCommands;
 use sqlx::{Pool, Postgres};
 use tower::ServiceExt;
 
-use crate::common::spawn_app::spawn_app;
+use crate::{
+    builders::{
+        recipe::RecipeBuilder,
+        traits::{TestBuilder, TestPoolConnections},
+    },
+    common::spawn_app::{SpawnAppResult, TestResult, spawn_app},
+};
 
 #[sqlx::test]
-async fn get_recipes(pool: Pool<Postgres>) -> sqlx::Result<()> {
-    let (app, redis_pool) = spawn_app(&pool).await;
-
-    let recipe_repository = RecipeRepository::new(pool, redis_pool);
+async fn get_recipes(pool: Pool<Postgres>) -> TestResult {
+    let SpawnAppResult { app, redis_pool } = spawn_app(&pool).await;
 
     let ingredient_description_1 =
         "8 ounces frozen chopped spinach, thawed, or 1 pound ground beef".to_string();
@@ -32,33 +30,21 @@ async fn get_recipes(pool: Pool<Postgres>) -> sqlx::Result<()> {
     let step_2_instruction =
         "Heat remaining 2 tablespoons oil in the same skillet over medium-high heat.".to_string();
 
-    let (recipe, ingredients, directions) = recipe_repository
-        .create_recipe(RepoDbRecipeParams::new(
-            RecipeDto {
-                name: String::from("Recipe 1"),
-                description: Some(String::from("This is a test recipe")),
-                prep_time: 30,
-                cook_time: 30,
-            },
-            vec![
-                IngredientDto {
-                    description: ingredient_description_1.clone(),
-                },
-                IngredientDto {
-                    description: ingredient_description_2.clone(),
-                },
-            ],
-            vec![
-                StepDto {
-                    instruction: step_1_instruction.clone(),
-                },
-                StepDto {
-                    instruction: step_2_instruction.clone(),
-                },
-            ],
-        ))
-        .await
-        .unwrap();
+    let (recipe, ingredients, directions) = RecipeBuilder::new(RecipeDto {
+        name: String::from("Recipe 1"),
+        description: Some(String::from("This is a test recipe")),
+        prep_time: 60,
+        cook_time: 30,
+    })
+    .with_ingredient(&ingredient_description_1)
+    .with_ingredient(&ingredient_description_2)
+    .with_step(&step_1_instruction)
+    .with_step(&step_2_instruction)
+    .build(&TestPoolConnections {
+        db_pool: pool,
+        redis_pool,
+    })
+    .await?;
 
     let request = Request::builder()
         .method(http::Method::GET)
@@ -114,10 +100,13 @@ async fn get_recipes(pool: Pool<Postgres>) -> sqlx::Result<()> {
 }
 
 #[sqlx::test]
-async fn get_recipe(pool: Pool<Postgres>) -> Result<(), RedisError> {
-    let (app, redis_pool) = spawn_app(&pool).await;
+async fn get_recipe(pool: Pool<Postgres>) -> TestResult {
+    let SpawnAppResult { app, redis_pool } = spawn_app(&pool).await;
 
-    let recipe_repository = RecipeRepository::new(pool, redis_pool.clone());
+    let test_pools = TestPoolConnections {
+        db_pool: pool,
+        redis_pool: redis_pool.clone(),
+    };
 
     let ingredient_description_1 =
         "8 ounces frozen chopped spinach, thawed, or 1 pound ground beef".to_string();
@@ -127,33 +116,18 @@ async fn get_recipe(pool: Pool<Postgres>) -> Result<(), RedisError> {
     let step_2_instruction =
         "Heat remaining 2 tablespoons oil in the same skillet over medium-high heat.".to_string();
 
-    let (recipe, ingredients, directions) = recipe_repository
-        .create_recipe(RepoDbRecipeParams::new(
-            RecipeDto {
-                name: String::from("Recipe 1"),
-                description: Some(String::from("This is a test recipe")),
-                prep_time: 30,
-                cook_time: 30,
-            },
-            vec![
-                IngredientDto {
-                    description: ingredient_description_1.clone(),
-                },
-                IngredientDto {
-                    description: ingredient_description_2.clone(),
-                },
-            ],
-            vec![
-                StepDto {
-                    instruction: step_1_instruction.clone(),
-                },
-                StepDto {
-                    instruction: step_2_instruction.clone(),
-                },
-            ],
-        ))
-        .await
-        .unwrap();
+    let (recipe, ingredients, directions) = RecipeBuilder::new(RecipeDto {
+        name: String::from("Recipe 1"),
+        description: Some(String::from("This is a test recipe")),
+        prep_time: 30,
+        cook_time: 30,
+    })
+    .with_ingredient(&ingredient_description_1)
+    .with_ingredient(&ingredient_description_2)
+    .with_step(&step_1_instruction)
+    .with_step(&step_2_instruction)
+    .build(&test_pools)
+    .await?;
 
     let request = Request::builder()
         .method(http::Method::GET)
