@@ -1,3 +1,4 @@
+import 'temporal-polyfill/global'
 import './index.css'
 
 import { StrictMode } from 'react'

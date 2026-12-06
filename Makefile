@@ -1,7 +1,7 @@
 -include back/.env
 
 DATABASE_URL ?= postgres://test:test@localhost:5434/test
-TEST_DATABASE_URL ?= postgres://gnomo:gnomo@localhost:5439/test_gnome_db
+TEST_DATABASE_URL ?= postgres://gnomo:gnomo@localhost:5435/test_gnome_db
 
 # CORE 
 

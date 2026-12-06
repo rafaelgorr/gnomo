@@ -27,6 +27,7 @@
     "redux-logger": "^3.0.6",
     "snakecase-keys": "^9.0.2",
     "tailwindcss": "^4.3.4",
+    "temporal-polyfill": "^1.0.9",
     "ts-pattern": "^5.9.2",
     "type-fest": "^6.0.1",
     "use-debounce": "^10.1.1",

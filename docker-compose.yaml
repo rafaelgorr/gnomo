@@ -1,66 +1,5 @@
 services:
-  # Local services
-  local_db:
-    image: postgres:18
-    container_name: gnome-local-db
-    restart: unless-stopped
-    shm_size: 256mb
-    environment:
-      POSTGRES_USER: gnomo
-      POSTGRES_PASSWORD: gnomo
-      POSTGRES_DB: gnome_local_db
-    ports:
-      - "5438:5432"
-    volumes:
-      - gnome_local_db_data:/var/lib/postgresql
-  local_redis:
-    image: redis:latest
-    container_name: gnomo-local-redis
-    restart: unless-stopped
-    command: redis-server --maxmemory 8mb --maxmemory-policy allkeys-lru
-    ports:
-      - "6379:6379"
-    volumes:
-      - gnome_local_redis_data:/data
-    environment:
-      - REDIS_ARGS=--requirepass your_strong_password --appendonly yes
-  # Test services
-  test_db:
-    image: postgres:18
-    container_name: gnome-test-db
-    restart: unless-stopped
-    shm_size: 256mb
-    environment:
-      POSTGRES_USER: gnomo
-      POSTGRES_PASSWORD: gnomo
-      POSTGRES_DB: gnome_test_db
-    ports:
-      - "5439:5432"
-    volumes:
-      - gnome_test_db_data:/var/lib/postgresql
-  test_redis:
-    image: redis:latest
-    container_name: gnomo-test-redis
-    restart: unless-stopped
-    command: redis-server --maxmemory 8mb --maxmemory-policy allkeys-lru
-    ports:
-      - "6380:6379"
-    volumes:
-      - gnome_test_redis_data:/data
-    environment:
-      - REDIS_ARGS=--requirepass your_strong_password --appendonly yes
   # Production services
-  front:
-    build:
-      context: .
-      dockerfile: tooling/docker/front/Dockerfile
-    image: gnomo-front
-    container_name: gnomo-front
-    env_file:
-      - tooling/docker/front/.env.docker
-    ports:
-      - "1809:1809"
-    restart: unless-stopped
   db:
     image: postgres:18
     container_name: gnome-db
@@ -71,7 +10,7 @@ services:
       POSTGRES_PASSWORD: gnomo
       POSTGRES_DB: gnome_db
     ports:
-      - "5440:5432"
+      - "5432:5432"
     volumes:
       - gnome_db_data:/var/lib/postgresql
     healthcheck:
@@ -79,6 +18,17 @@ services:
       interval: 5s
       timeout: 5s
       retries: 10
+  redis:
+    image: redis:latest
+    container_name: gnomo-redis
+    restart: unless-stopped
+    command: redis-server --maxmemory 8mb --maxmemory-policy allkeys-lru
+    ports:
+      - "6379:6379"
+    volumes:
+      - gnome_redis_data:/data
+    environment:
+      - REDIS_ARGS=--requirepass your_strong_password --appendonly yes
   back:
     build:
       context: .
@@ -102,15 +52,65 @@ services:
     ports:
       - "8086:8086"
     restart: unless-stopped
-  redis:
+  front:
+    build:
+      context: .
+      dockerfile: tooling/docker/front/Dockerfile
+    image: gnomo-front
+    container_name: gnomo-front
+    env_file:
+      - tooling/docker/front/.env.docker
+    ports:
+      - "1809:1809"
+    restart: unless-stopped
+  # Local services
+  local_db:
+    image: postgres:18
+    container_name: gnome-local-db
+    restart: unless-stopped
+    shm_size: 256mb
+    environment:
+      POSTGRES_USER: gnomo
+      POSTGRES_PASSWORD: gnomo
+      POSTGRES_DB: gnome_local_db
+    ports:
+      - "5434:5432"
+    volumes:
+      - gnome_local_db_data:/var/lib/postgresql
+  local_redis:
     image: redis:latest
-    container_name: gnomo-redis
+    container_name: gnomo-local-redis
+    restart: unless-stopped
+    command: redis-server --maxmemory 8mb --maxmemory-policy allkeys-lru
+    ports:
+      - "6380:6379"
+    volumes:
+      - gnome_local_redis_data:/data
+    environment:
+      - REDIS_ARGS=--requirepass your_strong_password --appendonly yes
+  # Test services
+  test_db:
+    image: postgres:18
+    container_name: gnome-test-db
+    restart: unless-stopped
+    shm_size: 256mb
+    environment:
+      POSTGRES_USER: gnomo
+      POSTGRES_PASSWORD: gnomo
+      POSTGRES_DB: gnome_test_db
+    ports:
+      - "5435:5432"
+    volumes:
+      - gnome_test_db_data:/var/lib/postgresql
+  test_redis:
+    image: redis:latest
+    container_name: gnomo-test-redis
     restart: unless-stopped
     command: redis-server --maxmemory 8mb --maxmemory-policy allkeys-lru
     ports:
       - "6381:6379"
     volumes:
-      - gnome_redis_data:/data
+      - gnome_test_redis_data:/data
     environment:
       - REDIS_ARGS=--requirepass your_strong_password --appendonly yes
 

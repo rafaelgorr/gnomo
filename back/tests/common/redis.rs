@@ -1,7 +1,7 @@
 use deadpool_redis::{Config, CreatePoolError, Pool, Runtime};
 
 pub async fn spawn_redis_connection_pool() -> Result<Pool, CreatePoolError> {
-    let redis_url = String::from("redis://127.0.0.1:6380/");
+    let redis_url = String::from("redis://127.0.0.1:6381/");
 
     let config = Config::from_url(redis_url);
     let pool = config
