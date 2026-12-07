@@ -37,6 +37,7 @@ export function Recipes() {
             <Item
               key={recipe.id}
               variant="outline"
+              className="bg-primary/25"
               onClick={() =>
                 navigate({ to: '/kitchen/recipes/$recipeId', params: { recipeId: recipe.id } })
               }

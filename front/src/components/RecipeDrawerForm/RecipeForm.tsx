@@ -65,6 +65,12 @@ export function RecipeForm(props: RecipeFormProps) {
     form.reset(recipe ?? undefined)
   }, [recipe, form])
 
+  useEffect(() => {
+    if (!formState.open) {
+      form.clearErrors()
+    }
+  }, [formState.open, form])
+
   const handleSubmit: SubmitHandler<RecipeSchema> = (values) => {
     const { name, description, cookTime, prepTime } = values
     const action = recipe
@@ -94,6 +100,7 @@ export function RecipeForm(props: RecipeFormProps) {
   const recipeDataErrors = !!Object.values(
     omit(form.formState.errors, ['ingredients', 'directions']),
   ).filter(Boolean).length
+
   const hasIngredientsErrors = !!form.formState.errors.ingredients?.length
   const hasDirectionsErrors = !!form.formState.errors.directions?.length
 

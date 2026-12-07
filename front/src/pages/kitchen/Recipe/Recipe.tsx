@@ -40,7 +40,7 @@ export function Recipe() {
             })}
           </p>
         </div>
-        <Card className="bg-primary/20 relative pb-8">
+        <Card className="bg-primary/50 relative pb-8">
           <CardContent className="z-10 grid grid-cols-2 grid-rows-2 gap-2 text-base">
             <div className="col-span-1">
               <p className="font-bold">Preparo:</p>
@@ -58,7 +58,7 @@ export function Recipe() {
           <CardIconBackground Icon={TimerIcon} />
         </Card>
 
-        <Card className="bg-primary/20 pb-8">
+        <Card className="bg-primary/50 pb-8">
           <CardHeader className="flex gap-2 items-center">
             <GroceriesIcon className="size-4" />
             <CardTitle id="ingredients-label" className="font-bold text-lg">
@@ -67,7 +67,7 @@ export function Recipe() {
             <Button
               className="shadow-[0px_2px_2px_0px] shadow-primary ml-auto"
               size="icon-xs"
-              variant="outline"
+              variant="secondary"
               onClick={() => dispatch(actions.setFormState({ open: true, type: 'ingredients' }))}
             >
               <PlusIcon />
@@ -81,7 +81,7 @@ export function Recipe() {
             </ul>
           </CardContent>
         </Card>
-        <Card className="bg-primary/20 pb-8">
+        <Card className="bg-primary/50 pb-8">
           <CardHeader className="flex gap-2 items-center">
             <CookingPotIcon className="size-4" />
             <CardTitle id="directions-label" className="font-bold text-lg">
@@ -90,20 +90,20 @@ export function Recipe() {
             <Button
               className="shadow-[0px_2px_2px_0px] shadow-primary ml-auto"
               size="icon-xs"
-              variant="outline"
+              variant="secondary"
               onClick={() => dispatch(actions.setFormState({ open: true, type: 'directions' }))}
             >
               <PlusIcon />
             </Button>
           </CardHeader>
-          <CardContent className="z-10">
+          <CardContent className="z-10 px-0">
             <ul aria-labelledby="directions-label" className="flex pl-1 pb-4 flex-col gap-2">
               {recipe.directions.map((step, index) => (
                 <li key={step.id}>
-                  <div className="flex items-start gap-4">
+                  <div className="flex items-start gap-4 px-[var(--card-spacing)]">
                     <p
                       id="instruction-label"
-                      className="shadow-[0px_2px_2px_0px] shadow-primary font-bold text-sm p-1 mt-1 size-6 flex items-center justify-center border rounded-full bg-secondary"
+                      className="bg-secondary shadow-[0px_2px_2px_0px] shadow-primary font-bold text-sm p-1 mt-1 size-6 flex items-center justify-center border rounded-full"
                     >
                       {index + 1}
                     </p>

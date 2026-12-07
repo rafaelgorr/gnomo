@@ -55,7 +55,7 @@ export function RecipeDrawerForm(props: RecipeDrawerFormProps) {
           children ? (
             <>{children}</>
           ) : (
-            <Button variant="outline" className="size-10">
+            <Button variant="tertiary" className="size-10">
               {recipe ? <EditIcon className="size-5" /> : <PlusIcon className="size-5" />}
             </Button>
           )
@@ -71,7 +71,7 @@ export function RecipeDrawerForm(props: RecipeDrawerFormProps) {
           />
         </div>
         <DrawerFooter>
-          <Button type="submit" form="recipe-form" disabled={loading}>
+          <Button type="submit" variant="tertiary" form="recipe-form" disabled={loading}>
             Salvar
             {loading ? <Spinner data-icon="inline-end" /> : null}
           </Button>

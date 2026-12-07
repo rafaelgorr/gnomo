@@ -1,13 +1,12 @@
 import { cn } from '@gnomo/uikit'
 import type React from 'react'
 
-import gnome from '@/assets/gnome.png'
 import gnomeBaby from '@/assets/gnome_baby.png'
 import gnomeChef from '@/assets/gnome_chef.png'
 import type { GnomeVariant } from '@/domain/gnome'
 
 export const GNOME_TO_IMAGE = {
-  '/': gnome,
+  '/': '',
   kitchen: gnomeChef,
   baby: gnomeBaby,
 } satisfies Record<'/' | GnomeVariant, string>

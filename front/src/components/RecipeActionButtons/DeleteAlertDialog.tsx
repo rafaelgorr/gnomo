@@ -44,7 +44,7 @@ export function DeleteAlertDialog() {
     <AlertDialog open={open} onOpenChange={setOpen}>
       <AlertDialogTrigger
         render={
-          <Button variant="outline" className="size-10">
+          <Button variant="tertiary" className="size-10">
             <TrashIcon className="size-5" />
           </Button>
         }
