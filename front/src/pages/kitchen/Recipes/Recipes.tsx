@@ -4,9 +4,9 @@ import { ChevronRightIcon } from 'lucide-react'
 import { useEffect } from 'react'
 
 import { Page } from '@/components/Page'
+import { SearchRecipeInput } from '@/components/SearchRecipeInput'
 import { useAppDispatch } from '@/store/hooks'
 
-import { SearchRecipeInput } from '../../../components/SearchRecipeInput/SearchRecipeInput'
 import { useConnector } from './connector'
 
 export function Recipes() {

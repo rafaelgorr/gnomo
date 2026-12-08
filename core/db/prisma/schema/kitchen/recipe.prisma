@@ -1,3 +1,31 @@
+model DbRecipeTag {
+  id String @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+
+  code    String            @unique @db.VarChar(50)
+  label   String            @db.VarChar(25)
+  recipes DbTagsOnRecipes[]
+
+  created_at DateTime @default(now())
+
+  @@index([code])
+  @@map("db_recipe_tag")
+  @@schema("kitchen")
+}
+
+model DbTagsOnRecipes {
+  recipe    DbRecipe @relation(fields: [recipe_id], references: [id])
+  recipe_id String   @db.Uuid
+
+  tag    DbRecipeTag @relation(fields: [tag_id], references: [id])
+  tag_id String      @db.Uuid
+
+  assigned_at DateTime @default(now())
+
+  @@id([recipe_id, tag_id])
+  @@map("db_tags_on_recipes")
+  @@schema("kitchen")
+}
+
 model DbStep {
   id String @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
 
@@ -23,9 +51,10 @@ model DbRecipe {
   ingredients DbIngredient[]
   directions  DbStep[]
 
-  created_at DateTime  @default(now()) @db.Timestamp(6)
-  updated_at DateTime? @updatedAt @db.Timestamp(6)
-  deleted_at DateTime? @db.Timestamp(6)
+  created_at DateTime          @default(now()) @db.Timestamp(6)
+  updated_at DateTime?         @updatedAt @db.Timestamp(6)
+  deleted_at DateTime?         @db.Timestamp(6)
+  tags       DbTagsOnRecipes[]
 
   @@map("db_recipe")
   @@schema("kitchen")
