@@ -22,11 +22,12 @@ pub async fn create_recipe(
         recipe,
         ingredients,
         directions,
+        tag_ids,
     } = create_recipe_dto;
 
-    let (recipe, ingredients, directions) = state
+    let (recipe, ingredients, directions, tags) = state
         .recipe_service
-        .create_recipe((recipe, ingredients, directions))
+        .create_recipe((recipe, ingredients, directions, tag_ids))
         .await?;
 
     let recipe = RecipeOutput::from(RecipeAggragate {

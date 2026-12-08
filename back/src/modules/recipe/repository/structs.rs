@@ -1,4 +1,5 @@
 use serde::{Deserialize, Serialize};
+use uuid::Uuid;
 
 use crate::{
     models::{db_ingredient::DbIngredient, db_recipe::DbRecipe, db_recipe_step::DbRecipeStep},
@@ -18,6 +19,7 @@ pub struct RepoDbRecipeParams {
     pub cook_time: i32,
     pub ingredients: Vec<IngredientDto>,
     pub directions: Vec<StepDto>,
+    pub tag_ids: Vec<Uuid>,
 }
 
 impl RepoDbRecipeParams {
@@ -25,6 +27,7 @@ impl RepoDbRecipeParams {
         recipe: RecipeDto,
         ingredients: Vec<IngredientDto>,
         directions: Vec<StepDto>,
+        tag_ids: Vec<Uuid>,
     ) -> Self {
         let RecipeDto {
             name,
@@ -39,6 +42,7 @@ impl RepoDbRecipeParams {
             cook_time,
             ingredients,
             directions,
+            tag_ids,
         }
     }
 }

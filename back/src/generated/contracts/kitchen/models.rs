@@ -2,8 +2,9 @@
 //! Generated from an OAS specification by openapi-model-generator(v0.6.3)
 //!
 
-use serde::{Serialize, Deserialize};
 use chrono::{DateTime, Utc};
+use serde::{Deserialize, Serialize};
+use uuid::Uuid;
 
 /// The template for omitting properties.
 #[derive(Debug, Clone, Serialize, Deserialize)]
@@ -26,6 +27,7 @@ pub struct CreateRecipeRequest {
     pub recipe: CreateRecipeInput,
     pub ingredients: Vec<CreateIngredientInput>,
     pub directions: Vec<CreateRecipeStepInput>,
+    pub tag_ids: Vec<Uuid>,
 }
 
 /// CreateRecipeResponse

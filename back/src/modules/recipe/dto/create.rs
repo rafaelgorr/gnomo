@@ -1,3 +1,4 @@
+use uuid::Uuid;
 use validator::Validate;
 
 use crate::contracts::kitchen::models::CreateRecipeRequest;
@@ -12,6 +13,12 @@ pub struct CreateRecipeRequestDto {
     pub ingredients: Vec<IngredientDto>,
     #[validate(nested)]
     pub directions: Vec<StepDto>,
+    #[validate(length(
+        min = 0,
+        max = 100,
+        message = "O número máximo de tags em uma receita é de 100.",
+    ))]
+    pub tag_ids: Vec<Uuid>,
 }
 
 impl From<CreateRecipeRequest> for CreateRecipeRequestDto {
@@ -23,6 +30,7 @@ impl From<CreateRecipeRequest> for CreateRecipeRequestDto {
                 cook_time: value.recipe.cook_time as i32,
                 prep_time: value.recipe.prep_time as i32,
             },
+            tag_ids: value.tag_ids,
             ingredients: value
                 .ingredients
                 .iter()

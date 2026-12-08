@@ -8,7 +8,10 @@ use crate::{
 
 use super::{
     dto::dtos::{IngredientDto, RecipeDto, StepDto},
-    repository::structs::{GetRecipeRepositoryResult, RepoDbRecipeParams, RepoSearchRecipesParams},
+    repository::{
+        structs::{GetRecipeRepositoryResult, RepoDbRecipeParams, RepoSearchRecipesParams},
+        types::CreateRecipeResult,
+    },
 };
 
 pub struct RecipeService {
@@ -70,13 +73,18 @@ impl RecipeService {
 
     pub async fn create_recipe(
         &self,
-        dtos: (RecipeDto, Vec<IngredientDto>, Vec<StepDto>),
-    ) -> Result<(DbRecipe, Vec<DbIngredient>, Vec<DbRecipeStep>), AppError> {
-        let (recipe_dto, ingredients, directions) = dtos;
+        dtos: (RecipeDto, Vec<IngredientDto>, Vec<StepDto>, Vec<Uuid>),
+    ) -> Result<CreateRecipeResult, AppError> {
+        let (recipe_dto, ingredients, directions, tag_ids) = dtos;
 
         let recipe = self
             .recipe_repository
-            .create_recipe(RepoDbRecipeParams::new(recipe_dto, ingredients, directions))
+            .create_recipe(RepoDbRecipeParams::new(
+                recipe_dto,
+                ingredients,
+                directions,
+                tag_ids,
+            ))
             .await;
 
         recipe
@@ -93,7 +101,7 @@ impl RecipeService {
             .recipe_repository
             .update_recipe(
                 id,
-                RepoDbRecipeParams::new(recipe_dto, ingredients, directions),
+                RepoDbRecipeParams::new(recipe_dto, ingredients, directions, vec![]),
             )
             .await;
 

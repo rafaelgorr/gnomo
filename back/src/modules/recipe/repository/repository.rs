@@ -4,11 +4,15 @@ use uuid::Uuid;
 
 use crate::{
     app_error::AppError,
-    models::{db_ingredient::DbIngredient, db_recipe::DbRecipe, db_recipe_step::DbRecipeStep},
+    models::{
+        db_ingredient::DbIngredient, db_recipe::DbRecipe, db_recipe_step::DbRecipeStep,
+        db_recipe_tag::DbRecipeTag, db_tags_on_recipes::DbTagsOnRecipe,
+    },
     modules::recipe::dto::dtos::{IngredientDto, StepDto},
 };
 
 use super::{
+    enums::RecipeTag,
     structs::{GetRecipeRepositoryResult, RepoDbRecipeParams, RepoSearchRecipesParams},
     types::CreateRecipeResult,
 };
@@ -24,6 +28,170 @@ impl RecipeRepository {
             db_pool: db_pool.clone(),
             redis_pool: redis_pool.clone(),
         }
+    }
+
+    pub async fn create_tag_for_recipe(
+        &self,
+        tag_id: Uuid,
+        recipe_id: Uuid,
+    ) -> Result<DbTagsOnRecipe, AppError> {
+        let mut tx: Transaction<'_, Postgres> = self.db_pool.begin().await?;
+
+        let tags_on_recipes = sqlx::query_as!(
+            DbTagsOnRecipe,
+            r#"
+              INSERT INTO kitchen.db_tags_on_recipes (recipe_id, tag_id)
+              VALUES ($1, $2)              
+              RETURNING                 
+                recipe_id,
+                tag_id,
+                assigned_at as "assigned_at: chrono::NaiveDateTime"                   
+            "#,
+            recipe_id,
+            tag_id
+        )
+        .fetch_one(&mut *tx)
+        .await?;
+
+        Ok(tags_on_recipes)
+    }
+
+    pub async fn create_tags_for_recipe(
+        &self,
+        recipe_id: Uuid,
+        tag_ids: Vec<Uuid>,
+        tx: &mut Transaction<'_, Postgres>,
+    ) -> Result<Vec<DbTagsOnRecipe>, AppError> {
+        let tags_count_result: Option<i64> = sqlx::query_scalar!(
+            "SELECT COUNT(DISTINCT id) FROM kitchen.db_recipe_tag WHERE id = ANY($1)",
+            &tag_ids
+        )
+        .fetch_one(&self.db_pool)
+        .await?;
+
+        match tags_count_result {
+            Some(tags_count) if tags_count != (tag_ids.len() as i64) => {
+                return Err(AppError::NotFound);
+            }
+            None => return Err(AppError::NotFound),
+            _ => {}
+        }
+
+        let mut query_builder: sqlx::QueryBuilder<Postgres> =
+            sqlx::QueryBuilder::new("INSERT INTO kitchen.db_tags_on_recipes (recipe_id, tag_id) ");
+
+        query_builder.push_values(tag_ids, |mut b, tag_id| {
+            b.push_bind(tag_id).push_bind(recipe_id);
+        });
+
+        query_builder.push(
+            r#"        
+            RETURNING
+              recipe_id,
+              tag_id,
+              assigned_at as "assigned_at: chrono::NaiveDateTime"
+          "#,
+        );
+
+        let tags_on_recipes: Vec<DbTagsOnRecipe> =
+            query_builder.build_query_as().fetch_all(&mut **tx).await?;
+
+        Ok(tags_on_recipes)
+    }
+
+    pub async fn get_tag_by_id(&self, id: Uuid) -> Result<DbRecipeTag, AppError> {
+        let recipe_tag = sqlx::query_as!(
+            DbRecipeTag,
+            r#"
+              SELECT 
+                RT.id,
+                RT.code,
+                RT.label,
+                RT.created_at as "created_at: chrono::NaiveDateTime"
+              FROM kitchen.db_recipe_tag RT
+              WHERE
+                RT.id = $1             
+            "#,
+            id,
+        )
+        .fetch_one(&self.db_pool)
+        .await?;
+
+        Ok(recipe_tag)
+    }
+
+    pub async fn get_tags_by_id(
+        &self,
+        ids: Vec<Uuid>,
+        tx: &mut Transaction<'_, Postgres>,
+    ) -> Result<Vec<DbRecipeTag>, AppError> {
+        let tags = sqlx::query_as!(
+            DbRecipeTag,
+            r#"
+              SELECT 
+                RT.id,
+                RT.code,
+                RT.label,
+                RT.created_at as "created_at: chrono::NaiveDateTime"
+              FROM kitchen.db_recipe_tag RT
+              WHERE
+                RT.id = ANY($1)             
+            "#,
+            &ids,
+        )
+        .fetch_all(&mut **tx)
+        .await?;
+
+        Ok(tags)
+    }
+
+    pub async fn get_tag_by_codes(
+        &self,
+        code: &Vec<RecipeTag>,
+    ) -> Result<Vec<DbRecipeTag>, AppError> {
+        let codes_str = serde_json::to_string(code).unwrap();
+
+        let recipe_tag = sqlx::query_as!(
+            DbRecipeTag,
+            r#"
+              SELECT 
+                RT.id,
+                RT.code,
+                RT.label,
+                RT.created_at as "created_at: chrono::NaiveDateTime"
+              FROM kitchen.db_recipe_tag RT
+              WHERE
+                RT.code = $1           
+            "#,
+            codes_str,
+        )
+        .fetch_all(&self.db_pool)
+        .await?;
+
+        Ok(recipe_tag)
+    }
+
+    pub async fn get_tag_by_code(&self, code: RecipeTag) -> Result<DbRecipeTag, AppError> {
+        let code_str = serde_json::to_string(&code).unwrap();
+
+        let recipe_tag = sqlx::query_as!(
+            DbRecipeTag,
+            r#"
+              SELECT 
+                RT.id,
+                RT.code,
+                RT.label,
+                RT.created_at as "created_at: chrono::NaiveDateTime"
+              FROM kitchen.db_recipe_tag RT
+              WHERE
+                RT.code = $1             
+            "#,
+            code_str,
+        )
+        .fetch_one(&self.db_pool)
+        .await?;
+
+        Ok(recipe_tag)
     }
 
     pub async fn seach_recipes(
@@ -309,7 +477,9 @@ impl RecipeRepository {
             cook_time,
             ingredients,
             directions,
+            tag_ids,
         } = db_recipe;
+
         let query = sqlx::query_as!(
             DbRecipe,
             r#"
@@ -338,6 +508,18 @@ impl RecipeRepository {
             Err(error) => return Err(AppError::Database(error)),
         };
 
+        let mut tags = vec![];
+        if tag_ids.len() > 0 {
+            let tags_on_recipes = self
+                .create_tags_for_recipe(recipe.id, tag_ids, &mut tx)
+                .await?;
+            let tags_ids = tags_on_recipes
+                .iter()
+                .map(|tag_on_recipe| tag_on_recipe.tag_id)
+                .collect();
+            tags = self.get_tags_by_id(tags_ids, &mut tx).await?;
+        }
+
         let recipe_ingredients: Vec<DbIngredient> = if ingredients.len() > 0 {
             self.insert_ingredients_on_recipe(recipe.id, ingredients, &mut tx)
                 .await?
@@ -353,7 +535,7 @@ impl RecipeRepository {
 
         tx.commit().await?;
 
-        Ok((recipe, recipe_ingredients, recipe_directions))
+        Ok((recipe, recipe_ingredients, recipe_directions, tags))
     }
 
     pub async fn remove_ingredients_by_recipe_id(
@@ -406,6 +588,7 @@ impl RecipeRepository {
             cook_time,
             ingredients,
             directions,
+            tag_ids: _,
         } = db_recipe;
 
         let recipe = sqlx::query_as!(
