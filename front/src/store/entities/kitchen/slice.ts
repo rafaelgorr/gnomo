@@ -1,6 +1,6 @@
 import { createEntityAdapter, createSlice, type EntityState } from '@reduxjs/toolkit'
 
-import type { Recipe } from '@/domain'
+import type { Recipe, RecipeTag } from '@/domain'
 import { kitchenActions } from '@/store/feature/kitchen/actions'
 
 export const adapter = createEntityAdapter<Recipe, string>({
@@ -11,11 +11,13 @@ export const adapter = createEntityAdapter<Recipe, string>({
 type KitchenState = {
   recipes: EntityState<Recipe, string>
   matchedRecipesIds: Record<string, string[]>
+  tags: RecipeTag[]
 }
 
 export const initialState: KitchenState = {
   recipes: adapter.getInitialState(),
   matchedRecipesIds: {},
+  tags: [],
 }
 
 const slice = createSlice({
@@ -42,6 +44,9 @@ const slice = createSlice({
       })
       .addCase(kitchenActions.deleteRecipe.fulfilled, (state, action) => {
         adapter.removeOne(state.recipes, action.meta.arg.id)
+      })
+      .addCase(kitchenActions.getRecipeTags.fulfilled, (state, action) => {
+        state.tags = action.payload
       })
   },
 })

@@ -1,9 +1,11 @@
 import {
   mapCreateRecipeToApi,
   mapListRecipeToDomain,
+  mapRecipeTagToDomain,
   type MapRecipeToApiParams,
   mapRecipeToDomain,
   type Recipe,
+  type RecipeTag,
 } from '@/domain'
 import type { paths } from '@/generated/contracts/kitchen'
 
@@ -109,4 +111,18 @@ export const deleteRecipe = async (
   input: DeleteRecipe['input'],
 ): Promise<DeleteRecipe['output']> => {
   await api.delete<PutRecipeResponse>(`/api/kitchen/recipes/${input.id}`)
+}
+
+export type GetRecipeTagsResponse =
+  paths['/api/kitchen/recipes/tags']['get']['responses']['200']['content']['application/json']
+
+export type GetRecipeTags = {
+  input: void
+  output: RecipeTag[]
+}
+
+export const getRecipeTags = async (): Promise<GetRecipeTags['output']> => {
+  const { data } = await api.get<GetRecipeTagsResponse>('/api/kitchen/recipes/tags')
+
+  return data.tags.map(mapRecipeTagToDomain)
 }

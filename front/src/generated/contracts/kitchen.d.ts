@@ -36,6 +36,22 @@ export interface paths {
     patch?: never
     trace?: never
   }
+  '/api/kitchen/recipes/tags': {
+    parameters: {
+      query?: never
+      header?: never
+      path?: never
+      cookie?: never
+    }
+    get: operations['Recipes_list_tags']
+    put?: never
+    post?: never
+    delete?: never
+    options?: never
+    head?: never
+    patch?: never
+    trace?: never
+  }
   '/api/kitchen/recipes/{id}': {
     parameters: {
       query?: never
@@ -84,6 +100,9 @@ export interface components {
     }
     GetRecipeResponse: {
       recipe: components['schemas']['RecipeOutput']
+    }
+    GetRecipeTagsResponse: {
+      tags: components['schemas']['RecipeTag'][]
     }
     GetRecipesResponse: {
       recipes: components['schemas']['ListRecipeOutput'][]
@@ -138,7 +157,7 @@ export interface components {
       | 'quick_and_easy'
       | 'vegetarian'
       | 'high_protein'
-      | 'confort_food'
+      | 'comfort_food'
     SearchRecipesResponse: {
       recipes: components['schemas']['ListRecipeOutput'][]
     }
@@ -240,6 +259,26 @@ export interface operations {
         }
         content: {
           'application/json': components['schemas']['SearchRecipesResponse']
+        }
+      }
+    }
+  }
+  Recipes_list_tags: {
+    parameters: {
+      query?: never
+      header?: never
+      path?: never
+      cookie?: never
+    }
+    requestBody?: never
+    responses: {
+      /** @description The request has succeeded. */
+      200: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['GetRecipeTagsResponse']
         }
       }
     }

@@ -1,3 +1,5 @@
+import type { components } from '@/generated/contracts/kitchen'
+
 export type RecipeStep = {
   id: string
   instruction: string
@@ -6,6 +8,12 @@ export type RecipeStep = {
 export type Ingredient = {
   id: string
   description: string
+}
+
+export type RecipeTag = {
+  id: string
+  code: components['schemas']['RecipeTagCode']
+  label: string
 }
 
 export type Recipe = {
@@ -17,6 +25,7 @@ export type Recipe = {
   createdAt: string
   ingredients: Ingredient[]
   directions: RecipeStep[]
+  tags: RecipeTag[]
 }
 
 export type CreateRecipeInput = Pick<Recipe, 'name' | 'description' | 'cookTime' | 'prepTime'>

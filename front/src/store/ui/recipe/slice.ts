@@ -9,11 +9,13 @@ type FormState = {
 
 export interface State {
   matcher: string
+  selectedTagIds: Record<string, boolean>
   formState: FormState
 }
 
 export const initialState: State = {
   matcher: '',
+  selectedTagIds: {},
   formState: { open: false, type: 'recipe-data' },
 }
 
@@ -26,6 +28,9 @@ export const slice = createSlice({
     },
     setMatcher: (state, action: PayloadAction<string>) => {
       state.matcher = action.payload
+    },
+    toggleTag: (state, action: PayloadAction<string>) => {
+      state.selectedTagIds[action.payload] = !state.selectedTagIds[action.payload]
     },
   },
 })

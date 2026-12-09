@@ -74,4 +74,13 @@ export const kitchenActions = {
       }
     },
   ),
+  getRecipeTags: createAsyncThunk(`${prefix}/getRecipeTags`, async (_, thunkApi) => {
+    try {
+      const result = await kitchenApi.getRecipeTags()
+
+      return result
+    } catch (e) {
+      return thunkApi.rejectWithValue(e)
+    }
+  }),
 } as const

@@ -1,3 +1,5 @@
+import { match } from 'ts-pattern'
+
 import type { components } from '@/generated/contracts/kitchen'
 
 import type {
@@ -7,6 +9,7 @@ import type {
   Ingredient,
   Recipe,
   RecipeStep,
+  RecipeTag,
 } from './types'
 
 //#region API -> DOMAIN
@@ -21,6 +24,26 @@ const mapIngredientToDomain = (ingredient: components['schemas']['Ingredient']):
   description: ingredient.description,
 })
 
+const mapRecipeTagLabelToDomain = (tag: components['schemas']['RecipeTag']): RecipeTag['label'] =>
+  match(tag.code)
+    .with('breakfast', () => 'Café da manhã')
+    .with('comfort_food', () => 'Comida afetiva')
+    .with('dessert', () => 'Sobremesa')
+    .with('dinner', () => 'Janta')
+    .with('healthy', () => 'Saudável')
+    .with('high_protein', () => 'Alto em proteina')
+    .with('lunch', () => 'Almoço')
+    .with('quick_and_easy', () => 'Rápido e fácil')
+    .with('snack', () => 'Lanche')
+    .with('vegetarian', () => 'Vegetariano')
+    .exhaustive()
+
+export const mapRecipeTagToDomain = (tag: components['schemas']['RecipeTag']): RecipeTag => ({
+  id: tag.id,
+  code: tag.code,
+  label: mapRecipeTagLabelToDomain(tag),
+})
+
 export const mapRecipeToDomain = (recipe: components['schemas']['RecipeOutput']): Recipe => ({
   id: recipe.id,
   name: recipe.name,
@@ -30,6 +53,7 @@ export const mapRecipeToDomain = (recipe: components['schemas']['RecipeOutput'])
   createdAt: recipe.created_at,
   ingredients: recipe.ingredients.map(mapIngredientToDomain),
   directions: recipe.directions.map(mapRecipeStepToDomain),
+  tags: recipe.tags.map(mapRecipeTagToDomain),
 })
 
 export const mapListRecipeToDomain = (
@@ -43,6 +67,7 @@ export const mapListRecipeToDomain = (
   createdAt: recipe.created_at,
   directions: [],
   ingredients: [],
+  tags: [],
 })
 
 //#region DOMAIN -> API
@@ -63,6 +88,7 @@ export type MapRecipeToApiParams = {
   recipe: CreateRecipeInput
   ingredients: CreateIngredientInput[]
   directions: CreateRecipeStepInput[]
+  tags: string[]
 }
 
 export const mapCreateRecipeToApi = (
@@ -78,5 +104,6 @@ export const mapCreateRecipeToApi = (
     },
     ingredients: ingredients.map(mapIngredientToApi),
     directions: directions.map(mapRecipeStepToApi),
+    tag_ids: params.tags,
   }
 }

@@ -9,3 +9,5 @@ export const getRecipes = adapterSelectors.selectAll
 export const getRecipe = adapterSelectors.selectById
 
 export const getMatchedRecipes = (state: StoreState) => state.entities.kitchen.matchedRecipesIds
+
+export const getRecipeTags = (state: StoreState) => state.entities.kitchen.tags
