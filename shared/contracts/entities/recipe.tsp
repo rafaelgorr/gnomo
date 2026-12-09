@@ -8,6 +8,24 @@ model Ingredient {
   description: string;
 }
 
+enum RecipeTagCode {
+  Dinner: "dinner",
+  Lunch: "lunch",
+  Breakfast: "breakfast",
+  Dessert: "dessert",
+  Snack: "snack",
+  Healthy: "healthy",
+  QuickAndEasy: "quick_and_easy",
+  Vegetarian: "vegetarian",
+  HighProtein: "high_protein",
+  ComfortFood: "confort_food",
+}
+model RecipeTag {
+  id: string;
+  code: RecipeTagCode;
+  label: string;
+}
+
 model Recipe {
   id: string;
   name: string;
@@ -16,5 +34,6 @@ model Recipe {
   cook_time: int32;
   ingredients: Ingredient[];
   directions: RecipeStep[];
+  tags: RecipeTag[];
   created_at: utcDateTime;
 }

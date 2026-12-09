@@ -5,7 +5,7 @@ model DbRecipeTag {
   label   String            @db.VarChar(25)
   recipes DbTagsOnRecipes[]
 
-  created_at DateTime @default(now())
+  created_at DateTime @default(now()) @db.Timestamp(6)
 
   @@index([code])
   @@map("db_recipe_tag")
@@ -19,7 +19,7 @@ model DbTagsOnRecipes {
   tag    DbRecipeTag @relation(fields: [tag_id], references: [id])
   tag_id String      @db.Uuid
 
-  assigned_at DateTime @default(now())
+  assigned_at DateTime @default(now()) @db.Timestamp(6)
 
   @@id([recipe_id, tag_id])
   @@map("db_tags_on_recipes")
