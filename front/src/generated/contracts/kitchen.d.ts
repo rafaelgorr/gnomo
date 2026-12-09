@@ -73,6 +73,7 @@ export interface components {
       recipe: components['schemas']['CreateRecipeInput']
       ingredients: components['schemas']['CreateIngredientInput'][]
       directions: components['schemas']['CreateRecipeStepInput'][]
+      tag_ids: string[]
     }
     CreateRecipeResponse: {
       recipe: components['schemas']['RecipeOutput']
@@ -113,6 +114,7 @@ export interface components {
       cook_time: number
       ingredients: components['schemas']['Ingredient'][]
       directions: components['schemas']['RecipeStep'][]
+      tags: components['schemas']['RecipeTag'][]
       /** Format: date-time */
       created_at: string
     }
@@ -120,6 +122,23 @@ export interface components {
       id: string
       instruction: string
     }
+    RecipeTag: {
+      id: string
+      code: components['schemas']['RecipeTagCode']
+      label: string
+    }
+    /** @enum {string} */
+    RecipeTagCode:
+      | 'dinner'
+      | 'lunch'
+      | 'breakfast'
+      | 'dessert'
+      | 'snack'
+      | 'healthy'
+      | 'quick_and_easy'
+      | 'vegetarian'
+      | 'high_protein'
+      | 'confort_food'
     SearchRecipesResponse: {
       recipes: components['schemas']['ListRecipeOutput'][]
     }
@@ -140,6 +159,7 @@ export interface components {
       recipe: components['schemas']['UpdateRecipeInput']
       ingredients: components['schemas']['UpdateIngredientInput'][]
       directions: components['schemas']['UpdateRecipeStepInput'][]
+      tag_ids: string[]
     }
     UpdateRecipeResponse: {
       recipe: components['schemas']['RecipeOutput']

@@ -1,7 +1,7 @@
 use sqlx::{Pool, Postgres};
 
 pub trait TestBuilder<Data, R> {
-    fn new(data: Data) -> Self;
+    fn new(data: &Data) -> Self;
     fn build(
         &self,
         db_pool: &Pool<Postgres>,

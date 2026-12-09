@@ -23,7 +23,7 @@ async fn delete_recipe(pool: Pool<Postgres>) -> TestResult {
     let step_2_instruction =
         "Heat remaining 2 tablespoons oil in the same skillet over medium-high heat.".to_string();
 
-    let (recipe, _, _) = RecipeBuilder::new(RecipeDto {
+    let (recipe, _, _, _) = RecipeBuilder::new(&RecipeDto {
         name: String::from("Recipe 1"),
         description: Some(String::from("This is a test recipe")),
         prep_time: 90,

@@ -27,7 +27,7 @@ async fn get_recipes(pool: Pool<Postgres>) -> TestResult {
     let step_2_instruction =
         "Heat remaining 2 tablespoons oil in the same skillet over medium-high heat.".to_string();
 
-    let (recipe, ingredients, directions) = RecipeBuilder::new(RecipeDto {
+    let (recipe, ingredients, directions, _) = RecipeBuilder::new(&RecipeDto {
         name: String::from("Recipe 1"),
         description: Some(String::from("This is a test recipe")),
         prep_time: 60,
@@ -97,11 +97,6 @@ async fn get_recipes(pool: Pool<Postgres>) -> TestResult {
 async fn get_recipe(pool: Pool<Postgres>) -> TestResult {
     let SpawnAppResult { app, redis_pool } = spawn_app(&pool).await;
 
-    // let test_pools = TestPoolConnections {
-    //     db_pool: pool,
-    //     redis_pool: redis_pool.clone(),
-    // };
-
     let ingredient_description_1 =
         "8 ounces frozen chopped spinach, thawed, or 1 pound ground beef".to_string();
     let ingredient_description_2 = "Salt and freshly ground black pepper, as needed".to_string();
@@ -110,7 +105,7 @@ async fn get_recipe(pool: Pool<Postgres>) -> TestResult {
     let step_2_instruction =
         "Heat remaining 2 tablespoons oil in the same skillet over medium-high heat.".to_string();
 
-    let (recipe, ingredients, directions) = RecipeBuilder::new(RecipeDto {
+    let (recipe, ingredients, directions, _) = RecipeBuilder::new(&RecipeDto {
         name: String::from("Recipe 1"),
         description: Some(String::from("This is a test recipe")),
         prep_time: 30,
@@ -173,7 +168,7 @@ async fn get_recipe(pool: Pool<Postgres>) -> TestResult {
     let mut connection = redis_pool.get().await.unwrap();
     let cache_value: String = connection.get(recipe.id.to_string()).await?;
     let cached_result = serde_json::from_str(&cache_value).unwrap();
-    let GetRecipeRepositoryResult(cached_recipe, cached_ingredients, cached_directions) =
+    let GetRecipeRepositoryResult(cached_recipe, cached_ingredients, cached_directions, _) =
         cached_result;
 
     assert_eq!(cached_recipe.id, recipe.id);

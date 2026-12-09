@@ -4,8 +4,8 @@ use axum::{
 };
 use back::{
     contracts::kitchen::models::{
-        UpdateIngredientInput, UpdateRecipeInput, UpdateRecipeRequest, UpdateRecipeResponse,
-        UpdateRecipeStepInput,
+        RecipeTagCode, UpdateIngredientInput, UpdateRecipeInput, UpdateRecipeRequest,
+        UpdateRecipeResponse, UpdateRecipeStepInput,
     },
     modules::recipe::dto::dtos::RecipeDto,
 };
@@ -13,7 +13,10 @@ use sqlx::{Pool, Postgres};
 use tower::ServiceExt;
 
 use crate::{
-    builders::{recipe::RecipeBuilder, traits::TestBuilder},
+    builders::{
+        recipe::{RecipeBuilder, RecipeRequestBuilder},
+        traits::TestBuilder,
+    },
     common::spawn_app::{SpawnAppResult, TestResult, spawn_app},
 };
 
@@ -21,7 +24,7 @@ use crate::{
 async fn update_recipe(pool: Pool<Postgres>) -> TestResult {
     let SpawnAppResult { app, redis_pool } = spawn_app(&pool).await;
 
-    let (recipe, _, _) = RecipeBuilder::new(RecipeDto {
+    let (recipe, _, _, _) = RecipeBuilder::new(&RecipeDto {
         name: String::from("Recipe 1"),
         description: Some(String::from("This is a test recipe")),
         prep_time: 60,
@@ -53,18 +56,27 @@ async fn update_recipe(pool: Pool<Postgres>) -> TestResult {
             .to_string(),
     };
 
-    let payload: Vec<u8> = serde_json::to_vec(&UpdateRecipeRequest {
-        recipe: new_recipe.clone(),
-        ingredients: vec![ingredient_1, ingredient_2],
-        directions: vec![step_1, step_2],
-    })
-    .unwrap();
+    let payload: UpdateRecipeRequest = RecipeRequestBuilder::new(&new_recipe)
+        .with_ingredient(&ingredient_1.description)
+        .with_ingredient(&ingredient_2.description)
+        .with_step(&step_1.instruction)
+        .with_step(&step_2.instruction)
+        .with_tags(vec![
+            RecipeTagCode::Dinner,
+            RecipeTagCode::Healthy,
+            RecipeTagCode::QuickAndEasy,
+        ])
+        .build(&pool, &redis_pool)
+        .await
+        .unwrap();
+
+    let body: Vec<u8> = serde_json::to_vec(&payload).unwrap();
 
     let request = Request::builder()
         .method(http::Method::PUT)
         .uri(format!("/api/kitchen/recipes/{}", recipe.id))
         .header(http::header::CONTENT_TYPE, "application/json")
-        .body(Body::from(payload))
+        .body(Body::from(body))
         .unwrap();
 
     let response = app.oneshot(request).await.unwrap();
@@ -81,6 +93,27 @@ async fn update_recipe(pool: Pool<Postgres>) -> TestResult {
     assert_eq!(recipe.description, new_recipe.description);
     assert_eq!(recipe.cook_time, new_recipe.cook_time);
     assert_eq!(recipe.prep_time, new_recipe.prep_time);
+
+    assert!(recipe.ingredients.iter().any(|ingredient| {
+        vec![
+            ingredient_1.description.clone(),
+            ingredient_2.description.clone(),
+        ]
+        .contains(&ingredient.description)
+    }));
+
+    assert!(recipe.directions.iter().any(|step| {
+        vec![step_1.instruction.clone(), step_2.instruction.clone()].contains(&step.instruction)
+    }));
+
+    assert!(recipe.tags.iter().any(|tag| {
+        match tag.code {
+            RecipeTagCode::Dinner => true,
+            RecipeTagCode::Healthy => true,
+            RecipeTagCode::QuickAndEasy => true,
+            _ => false,
+        }
+    }));
 
     Ok(())
 }

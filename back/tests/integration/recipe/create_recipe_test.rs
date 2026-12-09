@@ -4,25 +4,22 @@ use axum::{
 };
 use back::contracts::kitchen::models::{
     CreateIngredientInput, CreateRecipeInput, CreateRecipeRequest, CreateRecipeResponse,
-    CreateRecipeStepInput,
+    CreateRecipeStepInput, RecipeTagCode,
 };
 use sqlx::{Pool, Postgres};
 use tower::ServiceExt;
 
-use crate::common::spawn_app::{SpawnAppResult, TestResult, spawn_app};
+use crate::{
+    builders::{recipe::RecipeRequestBuilder, traits::TestBuilder},
+    common::spawn_app::{SpawnAppResult, TestResult, spawn_app},
+};
 
 #[sqlx::test]
 async fn create_recipe(pool: Pool<Postgres>) -> TestResult {
-    let SpawnAppResult { app, .. } = spawn_app(&pool).await;
+    let SpawnAppResult { app, redis_pool } = spawn_app(&pool).await;
 
     let recipe_name = "New recipe".to_string();
     let recipe_description = "New recipe description".to_string();
-    let recipe = CreateRecipeInput {
-        name: recipe_name.clone(),
-        description: Some(recipe_description.clone()),
-        prep_time: 30,
-        cook_time: 30,
-    };
 
     let ingredient_1 = CreateIngredientInput {
         description: "1/4 cup water".to_string(),
@@ -40,18 +37,32 @@ async fn create_recipe(pool: Pool<Postgres>) -> TestResult {
             .to_string(),
     };
 
-    let payload = serde_json::to_vec(&CreateRecipeRequest {
-        recipe,
-        ingredients: vec![ingredient_1, ingredient_2],
-        directions: vec![step_1, step_2],
+    let payload: CreateRecipeRequest = RecipeRequestBuilder::new(&CreateRecipeInput {
+        name: recipe_name.clone(),
+        description: Some(recipe_description.clone()),
+        prep_time: 30,
+        cook_time: 30,
     })
+    .with_ingredient(&ingredient_1.description)
+    .with_ingredient(&ingredient_2.description)
+    .with_step(&step_1.instruction)
+    .with_step(&step_2.instruction)
+    .with_tags(vec![
+        RecipeTagCode::Dinner,
+        RecipeTagCode::Healthy,
+        RecipeTagCode::QuickAndEasy,
+    ])
+    .build(&pool, &redis_pool)
+    .await
     .unwrap();
+
+    let body = serde_json::to_vec(&payload).unwrap();
 
     let request = Request::builder()
         .method(http::Method::POST)
         .uri("/api/kitchen/recipes")
         .header(http::header::CONTENT_TYPE, "application/json")
-        .body(Body::from(payload))
+        .body(Body::from(body))
         .unwrap();
 
     let response = app.oneshot(request).await.unwrap();
@@ -65,6 +76,27 @@ async fn create_recipe(pool: Pool<Postgres>) -> TestResult {
     let CreateRecipeResponse { recipe } = serde_json::from_slice(&body_bytes).unwrap();
     assert_eq!(recipe.name, recipe_name);
     assert_eq!(recipe.description, Some(recipe_description));
+
+    assert!(recipe.ingredients.iter().any(|ingredient| {
+        vec![
+            ingredient_1.description.clone(),
+            ingredient_2.description.clone(),
+        ]
+        .contains(&ingredient.description)
+    }));
+
+    assert!(recipe.directions.iter().any(|step| {
+        vec![step_1.instruction.clone(), step_2.instruction.clone()].contains(&step.instruction)
+    }));
+
+    assert!(recipe.tags.iter().any(|tag| {
+        match tag.code {
+            RecipeTagCode::Dinner => true,
+            RecipeTagCode::Healthy => true,
+            RecipeTagCode::QuickAndEasy => true,
+            _ => false,
+        }
+    }));
 
     Ok(())
 }

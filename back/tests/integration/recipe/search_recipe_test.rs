@@ -17,7 +17,7 @@ use crate::{
 async fn search_recipes_by_name(pool: Pool<Postgres>) -> TestResult {
     let SpawnAppResult { app, redis_pool } = spawn_app(&pool).await;
 
-    RecipeBuilder::new(RecipeDto {
+    RecipeBuilder::new(&RecipeDto {
         name: String::from("Recipe 1"),
         description: Some(String::from("This is a test recipe 1")),
         prep_time: 30,
@@ -26,7 +26,7 @@ async fn search_recipes_by_name(pool: Pool<Postgres>) -> TestResult {
     .build(&pool, &redis_pool)
     .await?;
 
-    RecipeBuilder::new(RecipeDto {
+    RecipeBuilder::new(&RecipeDto {
         name: String::from("Recipe 2"),
         description: Some(String::from("This is a test recipe 2")),
         prep_time: 30,
@@ -35,7 +35,7 @@ async fn search_recipes_by_name(pool: Pool<Postgres>) -> TestResult {
     .build(&pool, &redis_pool)
     .await?;
 
-    let (recipe, _, _) = RecipeBuilder::new(RecipeDto {
+    let (recipe, _, _, _) = RecipeBuilder::new(&RecipeDto {
         name: String::from("Chicken"),
         description: Some(String::from("Chicken recipe")),
         prep_time: 90,
@@ -78,7 +78,7 @@ async fn search_recipes_by_name(pool: Pool<Postgres>) -> TestResult {
 async fn search_recipes_by_description(pool: Pool<Postgres>) -> TestResult {
     let SpawnAppResult { app, redis_pool } = spawn_app(&pool).await;
 
-    RecipeBuilder::new(RecipeDto {
+    RecipeBuilder::new(&RecipeDto {
         name: String::from("Recipe 1"),
         description: Some(String::from("This is a test recipe 1")),
         prep_time: 30,
@@ -87,7 +87,7 @@ async fn search_recipes_by_description(pool: Pool<Postgres>) -> TestResult {
     .build(&pool, &redis_pool)
     .await?;
 
-    let (recipe_1, _, _) = RecipeBuilder::new(RecipeDto {
+    let (recipe_1, _, _, _) = RecipeBuilder::new(&RecipeDto {
         name: String::from("Recipe 2"),
         description: Some(String::from("This is a test recipe description")),
         prep_time: 30,
@@ -96,7 +96,7 @@ async fn search_recipes_by_description(pool: Pool<Postgres>) -> TestResult {
     .build(&pool, &redis_pool)
     .await?;
 
-    let (recipe_2, _, _) = RecipeBuilder::new(RecipeDto {
+    let (recipe_2, _, _, _) = RecipeBuilder::new(&RecipeDto {
         name: String::from("Recipe"),
         description: Some(String::from("Search for this description")),
         prep_time: 90,
