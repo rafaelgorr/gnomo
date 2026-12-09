@@ -27,17 +27,19 @@ pub async fn update_recipe(
         recipe,
         ingredients,
         directions,
+        tag_ids,
     } = update_recipe_dto;
 
-    let (recipe, ingredients, directions) = state
+    let (recipe, ingredients, directions, tags) = state
         .recipe_service
-        .update_recipe(recipe_id, (recipe, ingredients, directions))
+        .update_recipe(recipe_id, (recipe, ingredients, directions, tag_ids))
         .await?;
 
     let recipe = RecipeOutput::from(RecipeAggragate {
         recipe,
         ingredients,
         directions,
+        tags,
     });
 
     Ok(Json(UpdateRecipeResponse { recipe }))

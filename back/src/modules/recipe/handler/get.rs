@@ -34,7 +34,7 @@ pub async fn get_recipe(
     State(state): State<AppState>,
     Path(recipe_id): Path<Uuid>,
 ) -> Result<Json<GetRecipeResponse>, AppError> {
-    let GetRecipeRepositoryResult(recipe, ingredients, directions) =
+    let GetRecipeRepositoryResult(recipe, ingredients, directions, tags) =
         match state.recipe_service.get_recipe_by_id(recipe_id).await {
             Ok(recipe) => recipe,
             Err(error) => return Err(error),
@@ -44,6 +44,7 @@ pub async fn get_recipe(
         recipe,
         ingredients,
         directions,
+        tags,
     });
 
     Ok(Json(GetRecipeResponse {

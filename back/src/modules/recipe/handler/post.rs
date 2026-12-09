@@ -34,6 +34,7 @@ pub async fn create_recipe(
         recipe,
         ingredients,
         directions,
+        tags,
     });
 
     Ok(Json(CreateRecipeResponse { recipe }))

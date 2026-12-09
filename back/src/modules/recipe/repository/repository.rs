@@ -4,6 +4,7 @@ use uuid::Uuid;
 
 use crate::{
     app_error::AppError,
+    contracts::kitchen::models::{RecipeTag, RecipeTagCode},
     models::{
         db_ingredient::DbIngredient, db_recipe::DbRecipe, db_recipe_step::DbRecipeStep,
         db_recipe_tag::DbRecipeTag, db_tags_on_recipes::DbTagsOnRecipe,
@@ -12,9 +13,8 @@ use crate::{
 };
 
 use super::{
-    enums::RecipeTag,
     structs::{GetRecipeRepositoryResult, RepoDbRecipeParams, RepoSearchRecipesParams},
-    types::CreateRecipeResult,
+    types::{CreateRecipeResult, UpdateRecipeResult},
 };
 
 pub struct RecipeRepository {
@@ -63,7 +63,7 @@ impl RecipeRepository {
         tx: &mut Transaction<'_, Postgres>,
     ) -> Result<Vec<DbTagsOnRecipe>, AppError> {
         let tags_count_result: Option<i64> = sqlx::query_scalar!(
-            "SELECT COUNT(DISTINCT id) FROM kitchen.db_recipe_tag WHERE id = ANY($1)",
+            " SELECT COUNT(DISTINCT id) FROM kitchen.db_recipe_tag WHERE id = ANY($1)",
             &tag_ids
         )
         .fetch_one(&self.db_pool)
@@ -77,26 +77,45 @@ impl RecipeRepository {
             _ => {}
         }
 
-        let mut query_builder: sqlx::QueryBuilder<Postgres> =
-            sqlx::QueryBuilder::new("INSERT INTO kitchen.db_tags_on_recipes (recipe_id, tag_id) ");
+        let mut query_builder: sqlx::QueryBuilder<Postgres> = sqlx::QueryBuilder::new(
+            r#" INSERT INTO kitchen.db_tags_on_recipes (recipe_id, tag_id) "#,
+        );
 
         query_builder.push_values(tag_ids, |mut b, tag_id| {
-            b.push_bind(tag_id).push_bind(recipe_id);
+            b.push_bind(recipe_id).push_bind(tag_id);
         });
 
-        query_builder.push(
-            r#"        
-            RETURNING
-              recipe_id,
-              tag_id,
-              assigned_at as "assigned_at: chrono::NaiveDateTime"
-          "#,
-        );
+        query_builder.push(r#" RETURNING recipe_id, tag_id, assigned_at "#);
 
         let tags_on_recipes: Vec<DbTagsOnRecipe> =
             query_builder.build_query_as().fetch_all(&mut **tx).await?;
 
         Ok(tags_on_recipes)
+    }
+
+    pub async fn get_tags_by_recipe_id(
+        &self,
+        recipe_id: Uuid,
+    ) -> Result<Vec<DbRecipeTag>, AppError> {
+        let recipe_tag = sqlx::query_as!(
+            DbRecipeTag,
+            r#"
+              SELECT 
+                RT.id,
+                RT.code,
+                RT.label,
+                RT.created_at as "created_at: chrono::NaiveDateTime"
+              FROM kitchen.db_recipe_tag RT
+              INNER JOIN kitchen.db_tags_on_recipes TR ON TR.tag_id = RT.id
+              WHERE
+                TR.recipe_id = $1
+            "#,
+            recipe_id,
+        )
+        .fetch_all(&self.db_pool)
+        .await?;
+
+        Ok(recipe_tag)
     }
 
     pub async fn get_tag_by_id(&self, id: Uuid) -> Result<DbRecipeTag, AppError> {
@@ -147,9 +166,18 @@ impl RecipeRepository {
 
     pub async fn get_tag_by_codes(
         &self,
-        code: &Vec<RecipeTag>,
+        codes: &Vec<RecipeTagCode>,
     ) -> Result<Vec<DbRecipeTag>, AppError> {
-        let codes_str = serde_json::to_string(code).unwrap();
+        let codes_str: Vec<String> = codes
+            .iter()
+            .map(|code| {
+                serde_json::to_value(&code)
+                    .unwrap()
+                    .as_str()
+                    .unwrap()
+                    .to_string()
+            })
+            .collect();
 
         let recipe_tag = sqlx::query_as!(
             DbRecipeTag,
@@ -161,9 +189,9 @@ impl RecipeRepository {
                 RT.created_at as "created_at: chrono::NaiveDateTime"
               FROM kitchen.db_recipe_tag RT
               WHERE
-                RT.code = $1           
+                RT.code = ANY($1)           
             "#,
-            codes_str,
+            &codes_str,
         )
         .fetch_all(&self.db_pool)
         .await?;
@@ -357,10 +385,11 @@ impl RecipeRepository {
             Ok(recipe) => recipe,
             Err(_) => return Err(AppError::NotFound),
         };
-        let ingredients = self.get_ingredients_by_recipe_id(id).await?;
-        let directions = self.get_directions_by_recipe_id(id).await?;
+        let ingredients = self.get_ingredients_by_recipe_id(recipe.id).await?;
+        let directions = self.get_directions_by_recipe_id(recipe.id).await?;
+        let tags = self.get_tags_by_recipe_id(recipe.id).await?;
 
-        let result = GetRecipeRepositoryResult(recipe, ingredients, directions);
+        let result = GetRecipeRepositoryResult(recipe, ingredients, directions, tags);
 
         let serialized = serde_json::to_string(&result).unwrap();
         self.set_cached_recipe_by_id(id.to_string(), serialized)
@@ -556,6 +585,24 @@ impl RecipeRepository {
         Ok(())
     }
 
+    pub async fn remove_tags_by_recipe_id(
+        &self,
+        recipe_id: Uuid,
+        tx: &mut Transaction<'_, Postgres>,
+    ) -> Result<(), AppError> {
+        sqlx::query!(
+            r#"
+              DELETE FROM kitchen.db_tags_on_recipes
+              WHERE recipe_id = $1        
+            "#,
+            recipe_id,
+        )
+        .execute(&mut **tx)
+        .await?;
+
+        Ok(())
+    }
+
     pub async fn remove_directions_by_recipe_id(
         &self,
         recipe_id: Uuid,
@@ -578,7 +625,7 @@ impl RecipeRepository {
         &self,
         id: Uuid,
         db_recipe: RepoDbRecipeParams,
-    ) -> Result<(DbRecipe, Vec<DbIngredient>, Vec<DbRecipeStep>), AppError> {
+    ) -> Result<UpdateRecipeResult, AppError> {
         let mut tx: Transaction<'_, Postgres> = self.db_pool.begin().await?;
 
         let RepoDbRecipeParams {
@@ -588,7 +635,7 @@ impl RecipeRepository {
             cook_time,
             ingredients,
             directions,
-            tag_ids: _,
+            tag_ids,
         } = db_recipe;
 
         let recipe = sqlx::query_as!(
@@ -621,7 +668,8 @@ impl RecipeRepository {
         .fetch_one(&mut *tx)
         .await?;
 
-        self.remove_ingredients_by_recipe_id(id, &mut tx).await?;
+        self.remove_ingredients_by_recipe_id(recipe.id, &mut tx)
+            .await?;
         let recipe_ingredients: Vec<DbIngredient> = if ingredients.len() > 0 {
             self.insert_ingredients_on_recipe(recipe.id, ingredients, &mut tx)
                 .await?
@@ -629,7 +677,8 @@ impl RecipeRepository {
             vec![]
         };
 
-        self.remove_directions_by_recipe_id(id, &mut tx).await?;
+        self.remove_directions_by_recipe_id(recipe.id, &mut tx)
+            .await?;
         let recipe_directions: Vec<DbRecipeStep> = if directions.len() > 0 {
             self.insert_steps_on_recipe(recipe.id, directions, &mut tx)
                 .await?
@@ -637,9 +686,23 @@ impl RecipeRepository {
             vec![]
         };
 
+        self.remove_tags_by_recipe_id(recipe.id, &mut tx).await?;
+        let tags = if tag_ids.len() > 0 {
+            let tags_on_recipes = self
+                .create_tags_for_recipe(recipe.id, tag_ids, &mut tx)
+                .await?;
+            let tags_ids = tags_on_recipes
+                .iter()
+                .map(|tag_on_recipe| tag_on_recipe.tag_id)
+                .collect();
+            self.get_tags_by_id(tags_ids, &mut tx).await?
+        } else {
+            vec![]
+        };
+
         tx.commit().await?;
 
-        let result = (recipe, recipe_ingredients, recipe_directions);
+        let result = (recipe, recipe_ingredients, recipe_directions, tags);
         let serialized = serde_json::to_string(&result).unwrap();
         self.set_cached_recipe_by_id(id.to_string(), serialized)
             .await?;

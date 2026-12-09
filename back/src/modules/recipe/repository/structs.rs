@@ -2,7 +2,10 @@ use serde::{Deserialize, Serialize};
 use uuid::Uuid;
 
 use crate::{
-    models::{db_ingredient::DbIngredient, db_recipe::DbRecipe, db_recipe_step::DbRecipeStep},
+    models::{
+        db_ingredient::DbIngredient, db_recipe::DbRecipe, db_recipe_step::DbRecipeStep,
+        db_recipe_tag::DbRecipeTag,
+    },
     modules::recipe::dto::dtos::{IngredientDto, RecipeDto, StepDto},
 };
 
@@ -48,7 +51,12 @@ impl RepoDbRecipeParams {
 }
 
 #[derive(Serialize, Deserialize, Debug)]
-pub struct GetRecipeRepositoryResult(pub DbRecipe, pub Vec<DbIngredient>, pub Vec<DbRecipeStep>);
+pub struct GetRecipeRepositoryResult(
+    pub DbRecipe,
+    pub Vec<DbIngredient>,
+    pub Vec<DbRecipeStep>,
+    pub Vec<DbRecipeTag>,
+);
 
 pub struct RepoSearchRecipesParams {
     pub matcher: String,

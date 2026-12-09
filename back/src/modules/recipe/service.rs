@@ -10,7 +10,7 @@ use super::{
     dto::dtos::{IngredientDto, RecipeDto, StepDto},
     repository::{
         structs::{GetRecipeRepositoryResult, RepoDbRecipeParams, RepoSearchRecipesParams},
-        types::CreateRecipeResult,
+        types::{CreateRecipeResult, UpdateRecipeResult},
     },
 };
 
@@ -93,15 +93,15 @@ impl RecipeService {
     pub async fn update_recipe(
         &self,
         id: Uuid,
-        dtos: (RecipeDto, Vec<IngredientDto>, Vec<StepDto>),
-    ) -> Result<(DbRecipe, Vec<DbIngredient>, Vec<DbRecipeStep>), AppError> {
-        let (recipe_dto, ingredients, directions) = dtos;
+        dtos: (RecipeDto, Vec<IngredientDto>, Vec<StepDto>, Vec<Uuid>),
+    ) -> Result<UpdateRecipeResult, AppError> {
+        let (recipe_dto, ingredients, directions, tag_ids) = dtos;
 
         let recipe = self
             .recipe_repository
             .update_recipe(
                 id,
-                RepoDbRecipeParams::new(recipe_dto, ingredients, directions, vec![]),
+                RepoDbRecipeParams::new(recipe_dto, ingredients, directions, tag_ids),
             )
             .await;
 

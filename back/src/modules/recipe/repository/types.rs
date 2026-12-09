@@ -9,3 +9,10 @@ pub type CreateRecipeResult = (
     Vec<DbRecipeStep>,
     Vec<DbRecipeTag>,
 );
+
+pub type UpdateRecipeResult = (
+    DbRecipe,
+    Vec<DbIngredient>,
+    Vec<DbRecipeStep>,
+    Vec<DbRecipeTag>,
+);

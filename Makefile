@@ -15,6 +15,11 @@ run-test-migrations:
 	cd core && \
 	DATABASE_URL=${TEST_DATABASE_URL} pnpm prisma migrate dev
 
+.PHONY: reset-test-db
+reset-test-db:
+	cd core && \
+	DATABASE_URL=${TEST_DATABASE_URL} pnpm prisma migrate reset
+
 .PHONY: create-migration
 create-migration:
 	cd core && \

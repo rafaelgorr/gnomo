@@ -20,7 +20,7 @@ pub struct StepDto {
     pub instruction: String,
 }
 
-#[derive(Validate)]
+#[derive(Validate, Clone)]
 pub struct RecipeDto {
     #[validate(length(
         min = 1,

@@ -1,9 +1,16 @@
-use serde::Serialize;
+use std::str::FromStr;
 
-use crate::contracts::kitchen::models::{Ingredient, ListRecipeOutput, RecipeOutput, RecipeStep};
+use serde::de::IntoDeserializer;
+use serde::de::value::{Error as DeError, StrDeserializer};
+use serde::{Deserialize, Serialize};
+
+use crate::contracts::kitchen::models::{
+    Ingredient, ListRecipeOutput, RecipeOutput, RecipeStep, RecipeTag, RecipeTagCode,
+};
 use crate::models::db_ingredient::DbIngredient;
 use crate::models::db_recipe::DbRecipe;
 use crate::models::db_recipe_step::DbRecipeStep;
+use crate::models::db_recipe_tag::DbRecipeTag;
 
 impl From<DbIngredient> for Ingredient {
     fn from(value: DbIngredient) -> Self {
@@ -28,6 +35,28 @@ pub struct RecipeAggragate {
     pub recipe: DbRecipe,
     pub ingredients: Vec<DbIngredient>,
     pub directions: Vec<DbRecipeStep>,
+    pub tags: Vec<DbRecipeTag>,
+}
+
+impl FromStr for RecipeTagCode {
+    type Err = String;
+    fn from_str(s: &str) -> Result<Self, Self::Err> {
+        let deserializer: StrDeserializer<DeError> = s.into_deserializer();
+
+        match RecipeTagCode::deserialize(deserializer) {
+            Ok(RecipeTagCode::Dinner) => Ok(RecipeTagCode::Dinner),
+            Ok(RecipeTagCode::Lunch) => Ok(RecipeTagCode::Lunch),
+            Ok(RecipeTagCode::Breakfast) => Ok(RecipeTagCode::Breakfast),
+            Ok(RecipeTagCode::Dessert) => Ok(RecipeTagCode::Dessert),
+            Ok(RecipeTagCode::Snack) => Ok(RecipeTagCode::Snack),
+            Ok(RecipeTagCode::Healthy) => Ok(RecipeTagCode::Healthy),
+            Ok(RecipeTagCode::QuickAndEasy) => Ok(RecipeTagCode::QuickAndEasy),
+            Ok(RecipeTagCode::Vegetarian) => Ok(RecipeTagCode::Vegetarian),
+            Ok(RecipeTagCode::HighProtein) => Ok(RecipeTagCode::HighProtein),
+            Ok(RecipeTagCode::ConfortFood) => Ok(RecipeTagCode::ConfortFood),
+            Err(error) => Err(error.to_string()),
+        }
+    }
 }
 
 impl From<RecipeAggragate> for RecipeOutput {
@@ -39,6 +68,19 @@ impl From<RecipeAggragate> for RecipeOutput {
             cook_time: value.recipe.cook_time as i64,
             prep_time: value.recipe.prep_time as i64,
             created_at: value.recipe.created_at.and_utc(),
+            tags: value
+                .tags
+                .iter()
+                .map(|tag| {
+                    let code: RecipeTagCode = tag.code.parse().unwrap();
+                    let recipe_tag = RecipeTag {
+                        id: tag.id.to_string(),
+                        code,
+                        label: tag.label.clone(),
+                    };
+                    recipe_tag
+                })
+                .collect(),
             ingredients: value
                 .ingredients
                 .into_iter()

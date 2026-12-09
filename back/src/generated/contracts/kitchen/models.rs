@@ -2,9 +2,8 @@
 //! Generated from an OAS specification by openapi-model-generator(v0.6.3)
 //!
 
+use serde::{Serialize, Deserialize};
 use chrono::{DateTime, Utc};
-use serde::{Deserialize, Serialize};
-use uuid::Uuid;
 
 /// The template for omitting properties.
 #[derive(Debug, Clone, Serialize, Deserialize)]
@@ -27,7 +26,7 @@ pub struct CreateRecipeRequest {
     pub recipe: CreateRecipeInput,
     pub ingredients: Vec<CreateIngredientInput>,
     pub directions: Vec<CreateRecipeStepInput>,
-    pub tag_ids: Vec<Uuid>,
+    pub tag_ids: Vec<String>,
 }
 
 /// CreateRecipeResponse
@@ -82,6 +81,7 @@ pub struct RecipeOutput {
     pub cook_time: i64,
     pub ingredients: Vec<Ingredient>,
     pub directions: Vec<RecipeStep>,
+    pub tags: Vec<RecipeTag>,
     pub created_at: DateTime<Utc>,
 }
 
@@ -92,6 +92,38 @@ pub struct RecipeStep {
     pub instruction: String,
 }
 
+/// RecipeTag
+#[derive(Debug, Clone, Serialize, Deserialize)]
+pub struct RecipeTag {
+    pub id: String,
+    pub code: RecipeTagCode,
+    pub label: String,
+}
+
+/// RecipeTagCode
+#[derive(Debug, Clone, Serialize, Deserialize)]
+pub enum RecipeTagCode {
+    #[serde(rename = "dinner")]
+    Dinner,
+    #[serde(rename = "lunch")]
+    Lunch,
+    #[serde(rename = "breakfast")]
+    Breakfast,
+    #[serde(rename = "dessert")]
+    Dessert,
+    #[serde(rename = "snack")]
+    Snack,
+    #[serde(rename = "healthy")]
+    Healthy,
+    #[serde(rename = "quick_and_easy")]
+    QuickAndEasy,
+    #[serde(rename = "vegetarian")]
+    Vegetarian,
+    #[serde(rename = "high_protein")]
+    HighProtein,
+    #[serde(rename = "confort_food")]
+    ConfortFood
+}
 /// SearchRecipesResponse
 #[derive(Debug, Clone, Serialize, Deserialize)]
 pub struct SearchRecipesResponse {
@@ -119,6 +151,7 @@ pub struct UpdateRecipeRequest {
     pub recipe: UpdateRecipeInput,
     pub ingredients: Vec<UpdateIngredientInput>,
     pub directions: Vec<UpdateRecipeStepInput>,
+    pub tag_ids: Vec<String>,
 }
 
 /// UpdateRecipeResponse

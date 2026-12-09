@@ -23,6 +23,16 @@ pub struct CreateRecipeRequestDto {
 
 impl From<CreateRecipeRequest> for CreateRecipeRequestDto {
     fn from(value: CreateRecipeRequest) -> Self {
+        let mut tag_ids: Vec<Uuid> = vec![];
+
+        for id in value.tag_ids.iter() {
+            if let Ok(tag_id) = Uuid::parse_str(id) {
+                tag_ids.push(tag_id);
+            } else {
+                panic!("Must be a valid UUID");
+            }
+        }
+
         Self {
             recipe: RecipeDto {
                 name: value.recipe.name,
@@ -30,7 +40,7 @@ impl From<CreateRecipeRequest> for CreateRecipeRequestDto {
                 cook_time: value.recipe.cook_time as i32,
                 prep_time: value.recipe.prep_time as i32,
             },
-            tag_ids: value.tag_ids,
+            tag_ids,
             ingredients: value
                 .ingredients
                 .iter()
