@@ -13,6 +13,10 @@ interface Recipes {
   list(): GetRecipesResponse;
 
   @get
+  @route("/tags")
+  list_tags(): GetRecipeTagsResponse;
+
+  @get
   @route("/search")
   search(@query name?: string, @query description?: string): SearchRecipesResponse;
 

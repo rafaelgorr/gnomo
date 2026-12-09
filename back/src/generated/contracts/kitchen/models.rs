@@ -47,6 +47,12 @@ pub struct GetRecipeResponse {
     pub recipe: RecipeOutput,
 }
 
+/// GetRecipeTagsResponse
+#[derive(Debug, Clone, Serialize, Deserialize)]
+pub struct GetRecipeTagsResponse {
+    pub tags: Vec<RecipeTag>,
+}
+
 /// GetRecipesResponse
 #[derive(Debug, Clone, Serialize, Deserialize)]
 pub struct GetRecipesResponse {
@@ -121,8 +127,8 @@ pub enum RecipeTagCode {
     Vegetarian,
     #[serde(rename = "high_protein")]
     HighProtein,
-    #[serde(rename = "confort_food")]
-    ConfortFood
+    #[serde(rename = "comfort_food")]
+    ComfortFood
 }
 /// SearchRecipesResponse
 #[derive(Debug, Clone, Serialize, Deserialize)]
@@ -190,6 +196,11 @@ pub struct RecipesCreateResponse200 {
 #[derive(Debug, Clone, Deserialize)]
 pub struct RecipesSearchResponse200 {
     pub body: SearchRecipesResponse,
+}
+/// The request has succeeded.
+#[derive(Debug, Clone, Deserialize)]
+pub struct RecipesListTagsResponse200 {
+    pub body: GetRecipeTagsResponse,
 }
 /// The request has succeeded.
 #[derive(Debug, Clone, Deserialize)]

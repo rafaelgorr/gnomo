@@ -7,7 +7,7 @@ use crate::app_state::AppState;
 
 use super::handler::{
     delete::delete_recipe,
-    get::{get_recipe, get_recipes, search_recipes},
+    get::{get_recipe, get_recipe_tags, get_recipes, search_recipes},
     post::create_recipe,
     put::update_recipe,
 };
@@ -15,6 +15,7 @@ use super::handler::{
 pub fn router() -> Router<AppState> {
     let api_routes: Router<AppState> = Router::new()
         .route("/kitchen/recipes", get(get_recipes))
+        .route("/kitchen/recipes/tags", get(get_recipe_tags))
         .route("/kitchen/recipes/{id}", get(get_recipe))
         .route("/kitchen/recipes/search", get(search_recipes))
         .route("/kitchen/recipes/{id}", put(update_recipe))

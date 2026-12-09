@@ -1,3 +1,5 @@
+use std::str::FromStr;
+
 use axum::{
     Json,
     extract::{Path, Query, State},
@@ -8,8 +10,8 @@ use crate::{
     app_error::AppError,
     app_state::AppState,
     contracts::kitchen::models::{
-        GetRecipeResponse, GetRecipesResponse, ListRecipeOutput, RecipeOutput,
-        SearchRecipesResponse,
+        GetRecipeResponse, GetRecipeTagsResponse, GetRecipesResponse, ListRecipeOutput,
+        RecipeOutput, RecipeTag, RecipeTagCode, SearchRecipesResponse,
     },
     modules::recipe::{
         dto::{response::RecipeAggragate, search::SearchRecipesDto},
@@ -68,4 +70,21 @@ pub async fn search_recipes(
         .collect();
 
     Ok(Json(SearchRecipesResponse { recipes: response }))
+}
+
+pub async fn get_recipe_tags(
+    State(state): State<AppState>,
+) -> Result<Json<GetRecipeTagsResponse>, AppError> {
+    let recipe_tags = state.recipe_service.get_recipe_tags().await?;
+
+    let tags: Vec<RecipeTag> = recipe_tags
+        .into_iter()
+        .map(|tag| RecipeTag {
+            id: tag.id.to_string(),
+            code: RecipeTagCode::from_str(&tag.code).unwrap(),
+            label: tag.label,
+        })
+        .collect();
+
+    Ok(Json(GetRecipeTagsResponse { tags }))
 }

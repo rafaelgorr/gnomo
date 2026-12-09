@@ -18,7 +18,7 @@ enum RecipeTagCode {
   QuickAndEasy: "quick_and_easy",
   Vegetarian: "vegetarian",
   HighProtein: "high_protein",
-  ComfortFood: "confort_food",
+  ComfortFood: "comfort_food",
 }
 model RecipeTag {
   id: string;

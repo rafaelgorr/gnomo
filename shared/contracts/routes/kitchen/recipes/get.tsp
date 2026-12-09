@@ -17,3 +17,7 @@ model GetRecipeResponse {
 model SearchRecipesResponse {
   recipes: ListRecipeOutput[];
 }
+
+model GetRecipeTagsResponse {
+  tags: RecipeTag[];
+}

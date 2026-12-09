@@ -53,8 +53,11 @@ impl FromStr for RecipeTagCode {
             Ok(RecipeTagCode::QuickAndEasy) => Ok(RecipeTagCode::QuickAndEasy),
             Ok(RecipeTagCode::Vegetarian) => Ok(RecipeTagCode::Vegetarian),
             Ok(RecipeTagCode::HighProtein) => Ok(RecipeTagCode::HighProtein),
-            Ok(RecipeTagCode::ConfortFood) => Ok(RecipeTagCode::ConfortFood),
-            Err(error) => Err(error.to_string()),
+            Ok(RecipeTagCode::ComfortFood) => Ok(RecipeTagCode::ComfortFood),
+            Err(error) => {
+                dbg!("{}", error.to_string());
+                Err(error.to_string())
+            }
         }
     }
 }

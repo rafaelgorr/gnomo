@@ -2,7 +2,10 @@ use uuid::Uuid;
 
 use crate::{
     app_error::AppError,
-    models::{db_ingredient::DbIngredient, db_recipe::DbRecipe, db_recipe_step::DbRecipeStep},
+    models::{
+        db_ingredient::DbIngredient, db_recipe::DbRecipe, db_recipe_step::DbRecipeStep,
+        db_recipe_tag::DbRecipeTag,
+    },
     modules::recipe::repository::repository::RecipeRepository,
 };
 
@@ -110,5 +113,11 @@ impl RecipeService {
 
     pub async fn delete_recipe(&self, id: Uuid) -> Result<(), AppError> {
         self.recipe_repository.delete_recipe(id).await
+    }
+
+    pub async fn get_recipe_tags(&self) -> Result<Vec<DbRecipeTag>, AppError> {
+        let recipes = self.recipe_repository.get_recipe_tags().await?;
+
+        Ok(recipes)
     }
 }

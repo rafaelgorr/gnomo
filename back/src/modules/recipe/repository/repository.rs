@@ -729,4 +729,22 @@ impl RecipeRepository {
 
         Ok(())
     }
+
+    pub async fn get_recipe_tags(&self) -> Result<Vec<DbRecipeTag>, AppError> {
+        let recipe_tags = sqlx::query_as!(
+            DbRecipeTag,
+            r#"
+              SELECT
+                RT.id,
+                RT.code,
+                RT.label,
+                RT.created_at as "created_at: chrono::NaiveDateTime"
+              FROM kitchen.db_recipe_tag RT            
+            "#,
+        )
+        .fetch_all(&self.db_pool)
+        .await?;
+
+        Ok(recipe_tags)
+    }
 }
