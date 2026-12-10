@@ -12,7 +12,7 @@ type RecipeTagFilterProps = {
 export function RecipeTagFilter(props: RecipeTagFilterProps) {
   const { tags, selectedTagIds, onSelectTag } = props
   return (
-    <div className="flex gap-1 flex-wrap">
+    <div className="flex gap-1 flex-wrap mt-2">
       {tags.map((tag) => (
         <Badge
           variant={selectedTagIds[tag.id] ? 'default' : 'outline'}
