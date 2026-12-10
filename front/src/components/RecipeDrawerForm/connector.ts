@@ -11,6 +11,7 @@ export const useConnector = (recipeId?: string) => {
       recipeId ? entitiesSelectors.getRecipe(state, recipeId) : undefined,
     ),
     formState: useAppSelector(recipeUiSelectors.getFormState),
+    tags: useAppSelector(entitiesSelectors.getRecipeTags),
   }
 
   const actions = {

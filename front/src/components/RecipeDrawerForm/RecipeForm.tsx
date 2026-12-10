@@ -10,6 +10,7 @@ import type { Recipe } from '@/domain'
 import type { RecipeTabItem } from '@/domain/kitchen/recipe/form'
 import { useAppDispatch } from '@/store/hooks'
 
+import { mapRecipeToFormValues } from './adapters'
 import { useConnector } from './connector'
 import { DirectionsForm } from './DirectionsForm'
 import { IngredientsForm } from './IngredientsForm'
@@ -47,7 +48,7 @@ export function RecipeForm(props: RecipeFormProps) {
   const dispatch = useAppDispatch()
   const { actions, selectors } = useConnector()
 
-  const { formState } = selectors
+  const { formState, tags } = selectors
 
   const form = useForm({
     resolver: zodResolver(recipeSchema),
@@ -58,12 +59,23 @@ export function RecipeForm(props: RecipeFormProps) {
       cookTime: '0',
       ingredients: [{ description: '' }],
       directions: [{ instruction: '' }],
+      tags: tags.reduce(
+        (schema, tag) => {
+          schema[tag.id] = false
+          return schema
+        },
+        {} as RecipeSchema['tags'],
+      ),
     },
   })
 
   useEffect(() => {
-    form.reset(recipe ?? undefined)
-  }, [recipe, form])
+    if (recipe) {
+      form.reset(mapRecipeToFormValues(recipe, tags))
+    } else {
+      form.reset(undefined)
+    }
+  }, [recipe, form, tags])
 
   useEffect(() => {
     if (!formState.open) {
@@ -73,17 +85,22 @@ export function RecipeForm(props: RecipeFormProps) {
 
   const handleSubmit: SubmitHandler<RecipeSchema> = (values) => {
     const { name, description, cookTime, prepTime } = values
+    const tags = Object.entries(values.tags)
+      .filter(([, checked]) => checked)
+      .map(([id]) => id)
     const action = recipe
       ? actions.updateRecipe({
           id: recipe.id,
           recipe: { name, description, cookTime, prepTime },
           ingredients: values.ingredients.filter((ingredient) => !!ingredient.description),
           directions: values.directions.filter((step) => !!step.instruction),
+          tags,
         })
       : actions.createRecipe({
           recipe: { name, description, cookTime, prepTime },
           ingredients: values.ingredients.filter((ingredient) => !!ingredient.description),
           directions: values.directions.filter((step) => !!step.instruction),
+          tags,
         })
 
     void dispatch(action)

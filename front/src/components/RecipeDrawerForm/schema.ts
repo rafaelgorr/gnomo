@@ -50,9 +50,11 @@ const validatePositiveNumber = (ctx: z.core.ParsePayload<string>) => {
 
 type IngredientSchemaShape = Pick<Ingredient, 'description'>
 type RecipeStepSchemaShape = Pick<RecipeStep, 'instruction'>
+type RecipeTagSchemaShape = Record<string, boolean>
 interface RecipeSchemaShape extends Pick<Recipe, 'name' | 'description' | 'prepTime' | 'cookTime'> {
   ingredients: IngredientSchemaShape[]
   directions: RecipeStepSchemaShape[]
+  tags: RecipeTagSchemaShape
 }
 
 const ingredientSchema = z.object({
@@ -70,6 +72,7 @@ export const recipeSchema = z.object({
   prepTime: z.string().check(validatePositiveNumber),
   ingredients: ingredientSchema.array(),
   directions: recipeStepSchema.array(),
+  tags: z.record(z.uuid(), z.boolean()),
 } satisfies ZodShape<RecipeSchemaShape>)
 
 export type RecipeSchema = z.infer<typeof recipeSchema>

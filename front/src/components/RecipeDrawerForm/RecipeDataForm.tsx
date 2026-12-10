@@ -1,11 +1,25 @@
-import { Button, ButtonGroup, Field, FieldError, FieldLabel, Input, Textarea } from '@gnomo/uikit'
+import {
+  Badge,
+  Button,
+  ButtonGroup,
+  Field,
+  FieldError,
+  FieldLabel,
+  Input,
+  Textarea,
+} from '@gnomo/uikit'
 import { TimerIcon } from 'lucide-react'
 import { Controller, useFormContext } from 'react-hook-form'
 
+import { useConnector } from './connector'
 import type { RecipeSchema } from './schema'
 
 export function RecipeDataForm() {
   const form = useFormContext<RecipeSchema>()
+
+  const { selectors } = useConnector()
+
+  const { tags } = selectors
 
   return (
     <div className="flex flex-col gap-2">
@@ -97,6 +111,31 @@ export function RecipeDataForm() {
           )}
         />
       </div>
+      <Controller
+        name="tags"
+        control={form.control}
+        render={({ field, fieldState }) => (
+          <Field data-invalid={fieldState.invalid}>
+            <FieldLabel htmlFor="recipe-tags">Categorias</FieldLabel>
+            <div className="flex gap-1 flex-wrap" id="recipe-tags">
+              {tags.map((tag) => {
+                const isChecked = !!field.value[tag.id]
+                return (
+                  <Badge
+                    key={tag.id}
+                    variant={isChecked ? 'default' : 'outline'}
+                    onClick={() => field.onChange({ ...field.value, [tag.id]: !isChecked })}
+                  >
+                    {tag.label}
+                  </Badge>
+                )
+              })}
+            </div>
+
+            {fieldState.invalid && <FieldError errors={[fieldState.error]} />}
+          </Field>
+        )}
+      />
     </div>
   )
 }
