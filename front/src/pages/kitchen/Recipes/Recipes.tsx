@@ -1,4 +1,13 @@
-import { Item, ItemActions, ItemContent, ItemDescription, ItemTitle, Skeleton } from '@gnomo/uikit'
+import {
+  Badge,
+  Item,
+  ItemActions,
+  ItemContent,
+  ItemDescription,
+  ItemFooter,
+  ItemTitle,
+  Skeleton,
+} from '@gnomo/uikit'
 import { useNavigate } from '@tanstack/react-router'
 import { ChevronRightIcon } from 'lucide-react'
 import { useEffect } from 'react'
@@ -30,7 +39,10 @@ export function Recipes() {
   return (
     <Page>
       <Page.Title>Cozinha do gnomo</Page.Title>
-      <Page.Content className="flex gap-2 flex-col pt-2" renderLoading={loadingSkelonts}>
+      <Page.Content
+        className="flex gap-2 flex-col pt-2 overflow-x-hidden"
+        renderLoading={loadingSkelonts}
+      >
         <RecipeFilters />
         {recipes.map((recipe) => {
           return (
@@ -49,6 +61,11 @@ export function Recipes() {
               <ItemActions>
                 <ChevronRightIcon />
               </ItemActions>
+              <ItemFooter className="flex gap-1 max-w-[calc(100%-1.5rem)] overflow-x-auto">
+                {recipe.tags.map((tag) => (
+                  <Badge key={tag.id}>{tag.label}</Badge>
+                ))}
+              </ItemFooter>
             </Item>
           )
         })}

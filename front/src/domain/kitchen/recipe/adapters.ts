@@ -67,7 +67,7 @@ export const mapListRecipeToDomain = (
   createdAt: recipe.created_at,
   directions: [],
   ingredients: [],
-  tags: [],
+  tags: recipe.tags.map(mapRecipeTagToDomain),
 })
 
 //#region DOMAIN -> API
