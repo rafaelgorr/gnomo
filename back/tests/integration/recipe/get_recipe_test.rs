@@ -3,7 +3,7 @@ use axum::{
     http::{self, Request, StatusCode},
 };
 use back::{
-    contracts::kitchen::models::{GetRecipeResponse, GetRecipesResponse},
+    contracts::kitchen::models::{GetRecipeResponse, GetRecipesResponse, RecipeTagCode},
     modules::recipe::{dto::dtos::RecipeDto, repository::structs::GetRecipeRepositoryResult},
 };
 use redis::AsyncCommands;
@@ -27,7 +27,7 @@ async fn get_recipes(pool: Pool<Postgres>) -> TestResult {
     let step_2_instruction =
         "Heat remaining 2 tablespoons oil in the same skillet over medium-high heat.".to_string();
 
-    let (recipe, ingredients, directions, _) = RecipeBuilder::new(&RecipeDto {
+    let (_, ingredients, directions, _) = RecipeBuilder::new(&RecipeDto {
         name: String::from("Recipe 1"),
         description: Some(String::from("This is a test recipe")),
         prep_time: 60,
@@ -37,6 +37,11 @@ async fn get_recipes(pool: Pool<Postgres>) -> TestResult {
     .with_ingredient(&ingredient_description_2)
     .with_step(&step_1_instruction)
     .with_step(&step_2_instruction)
+    .with_tags(vec![
+        RecipeTagCode::Dinner,
+        RecipeTagCode::Healthy,
+        RecipeTagCode::QuickAndEasy,
+    ])
     .build(&pool, &redis_pool)
     .await?;
 
@@ -50,20 +55,18 @@ async fn get_recipes(pool: Pool<Postgres>) -> TestResult {
 
     assert_eq!(response.status(), StatusCode::OK);
 
-    let body_bytes = axum::body::to_bytes(response.into_body(), usize::MAX)
+    let body_bytes: axum::body::Bytes = axum::body::to_bytes(response.into_body(), usize::MAX)
         .await
         .unwrap();
 
     let response: GetRecipesResponse = serde_json::from_slice(&body_bytes).unwrap();
     assert_eq!(response.recipes.len(), 1);
-    assert_eq!(response.recipes.first().unwrap().id, recipe.id.to_string());
-    assert_eq!(response.recipes.first().unwrap().name, recipe.name);
-    assert_eq!(
-        response.recipes.first().unwrap().description,
-        recipe.description
-    );
+    let recipe = response.recipes.first().unwrap();
+    assert_eq!(recipe.id, recipe.id.to_string());
+    assert_eq!(recipe.name, recipe.name);
+    assert_eq!(recipe.description, recipe.description);
 
-    assert_eq!(ingredients.len(), 2);
+    assert!(ingredients.len() == 2);
 
     assert!(
         ingredients
@@ -89,6 +92,12 @@ async fn get_recipes(pool: Pool<Postgres>) -> TestResult {
             .iter()
             .any(|step| step.instruction == step_2_instruction)
     );
+
+    assert!(recipe.tags.len() == 3);
+    let tag_codes: Vec<RecipeTagCode> = recipe.tags.iter().map(|tag| tag.code.clone()).collect();
+    assert!(tag_codes.contains(&RecipeTagCode::Dinner));
+    assert!(tag_codes.contains(&RecipeTagCode::Healthy));
+    assert!(tag_codes.contains(&RecipeTagCode::QuickAndEasy));
 
     Ok(())
 }

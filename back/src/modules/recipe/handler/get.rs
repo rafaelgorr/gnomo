@@ -22,11 +22,11 @@ use crate::{
 pub async fn get_recipes(
     State(state): State<AppState>,
 ) -> Result<Json<GetRecipesResponse>, AppError> {
-    let recipes = state.recipe_service.get_recipes().await?;
+    let results = state.recipe_service.get_recipes().await?;
 
-    let response: Vec<ListRecipeOutput> = recipes
+    let response: Vec<ListRecipeOutput> = results
         .into_iter()
-        .map(|recipe| ListRecipeOutput::from(recipe))
+        .map(|result| ListRecipeOutput::from((result.recipe, result.tags)))
         .collect();
 
     Ok(Json(GetRecipesResponse { recipes: response }))
@@ -59,14 +59,14 @@ pub async fn search_recipes(
     Query(params): Query<SearchRecipesDto>,
 ) -> Result<Json<SearchRecipesResponse>, AppError> {
     let SearchRecipesDto { matcher } = params;
-    let recipes = state
+    let results = state
         .recipe_service
         .search_recipes(RepoSearchRecipesParams { matcher })
         .await?;
 
-    let response: Vec<ListRecipeOutput> = recipes
+    let response: Vec<ListRecipeOutput> = results
         .into_iter()
-        .map(|recipe| ListRecipeOutput::from(recipe))
+        .map(|result| ListRecipeOutput::from((result.recipe, result.tags)))
         .collect();
 
     Ok(Json(SearchRecipesResponse { recipes: response }))

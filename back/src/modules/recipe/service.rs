@@ -3,8 +3,7 @@ use uuid::Uuid;
 use crate::{
     app_error::AppError,
     models::{
-        db_ingredient::DbIngredient, db_recipe::DbRecipe, db_recipe_step::DbRecipeStep,
-        db_recipe_tag::DbRecipeTag,
+        db_ingredient::DbIngredient, db_recipe_step::DbRecipeStep, db_recipe_tag::DbRecipeTag,
     },
     modules::recipe::repository::repository::RecipeRepository,
 };
@@ -12,7 +11,10 @@ use crate::{
 use super::{
     dto::dtos::{IngredientDto, RecipeDto, StepDto},
     repository::{
-        structs::{GetRecipeRepositoryResult, RepoDbRecipeParams, RepoSearchRecipesParams},
+        structs::{
+            GetDbRecipesResult, GetRecipeRepositoryResult, RepoDbRecipeParams,
+            RepoSearchRecipesParams, SearchDbRecipesResult,
+        },
         types::{CreateRecipeResult, UpdateRecipeResult},
     },
 };
@@ -55,13 +57,13 @@ impl RecipeService {
     pub async fn search_recipes(
         &self,
         params: RepoSearchRecipesParams,
-    ) -> Result<Vec<DbRecipe>, AppError> {
+    ) -> Result<Vec<SearchDbRecipesResult>, AppError> {
         let recipes = self.recipe_repository.seach_recipes(params).await?;
 
         Ok(recipes)
     }
 
-    pub async fn get_recipes(&self) -> Result<Vec<DbRecipe>, AppError> {
+    pub async fn get_recipes(&self) -> Result<Vec<GetDbRecipesResult>, AppError> {
         let recipes = self.recipe_repository.get_recipes().await?;
 
         Ok(recipes)

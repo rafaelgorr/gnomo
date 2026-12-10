@@ -37,8 +37,8 @@ impl RecipeBuilder {
         self
     }
 
-    pub fn with_tag(mut self, code: RecipeTagCode) -> Self {
-        self.tags.push(code);
+    pub fn with_tags(mut self, mut code: Vec<RecipeTagCode>) -> Self {
+        self.tags.append(&mut code);
         self
     }
 }

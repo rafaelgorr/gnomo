@@ -3,7 +3,8 @@ use axum::{
     http::{self, Request, StatusCode},
 };
 use back::{
-    contracts::kitchen::models::SearchRecipesResponse, modules::recipe::dto::dtos::RecipeDto,
+    contracts::kitchen::models::{RecipeTagCode, SearchRecipesResponse},
+    modules::recipe::dto::dtos::RecipeDto,
 };
 use sqlx::{Pool, Postgres};
 use tower::ServiceExt;
@@ -41,6 +42,11 @@ async fn search_recipes_by_name(pool: Pool<Postgres>) -> TestResult {
         prep_time: 90,
         cook_time: 60,
     })
+    .with_tags(vec![
+        RecipeTagCode::Dinner,
+        RecipeTagCode::Healthy,
+        RecipeTagCode::QuickAndEasy,
+    ])
     .build(&pool, &redis_pool)
     .await?;
 
@@ -69,6 +75,16 @@ async fn search_recipes_by_name(pool: Pool<Postgres>) -> TestResult {
     assert_eq!(matched_recipe.description, recipe.description);
     assert_eq!(matched_recipe.prep_time, recipe.prep_time as i64);
     assert_eq!(matched_recipe.cook_time, recipe.cook_time as i64);
+    assert!(matched_recipe.tags.len() == 3);
+    let tag_codes: Vec<RecipeTagCode> = matched_recipe
+        .tags
+        .iter()
+        .map(|tag| tag.code.clone())
+        .collect();
+    assert!(tag_codes.contains(&RecipeTagCode::Dinner));
+    assert!(tag_codes.contains(&RecipeTagCode::Healthy));
+    assert!(tag_codes.contains(&RecipeTagCode::QuickAndEasy));
+
     // assert_eq!(matched_recipe.created_at, recipe.created_at);
 
     Ok(())
@@ -93,6 +109,11 @@ async fn search_recipes_by_description(pool: Pool<Postgres>) -> TestResult {
         prep_time: 30,
         cook_time: 30,
     })
+    .with_tags(vec![
+        RecipeTagCode::Dinner,
+        RecipeTagCode::Healthy,
+        RecipeTagCode::QuickAndEasy,
+    ])
     .build(&pool, &redis_pool)
     .await?;
 
@@ -102,6 +123,11 @@ async fn search_recipes_by_description(pool: Pool<Postgres>) -> TestResult {
         prep_time: 90,
         cook_time: 60,
     })
+    .with_tags(vec![
+        RecipeTagCode::Vegetarian,
+        RecipeTagCode::Dinner,
+        RecipeTagCode::Lunch,
+    ])
     .build(&pool, &redis_pool)
     .await?;
 
@@ -136,6 +162,16 @@ async fn search_recipes_by_description(pool: Pool<Postgres>) -> TestResult {
     assert_eq!(matched_recipe_1.description, recipe_1.description);
     assert_eq!(matched_recipe_1.prep_time, recipe_1.prep_time as i64);
     assert_eq!(matched_recipe_1.cook_time, recipe_1.cook_time as i64);
+    assert!(matched_recipe_1.tags.len() == 3);
+    let tag_codes: Vec<RecipeTagCode> = matched_recipe_1
+        .tags
+        .iter()
+        .map(|tag| tag.code.clone())
+        .collect();
+    assert!(tag_codes.contains(&RecipeTagCode::Dinner));
+    assert!(tag_codes.contains(&RecipeTagCode::Healthy));
+    assert!(tag_codes.contains(&RecipeTagCode::QuickAndEasy));
+
     // assert_eq!(matched_recipe.created_at, recipe.created_at);
 
     let matched_recipe_2_option = response
@@ -150,5 +186,16 @@ async fn search_recipes_by_description(pool: Pool<Postgres>) -> TestResult {
     assert_eq!(matched_recipe_2.description, recipe_2.description);
     assert_eq!(matched_recipe_2.prep_time, recipe_2.prep_time as i64);
     assert_eq!(matched_recipe_2.cook_time, recipe_2.cook_time as i64);
+
+    assert!(matched_recipe_2.tags.len() == 3);
+    let tag_codes: Vec<RecipeTagCode> = matched_recipe_2
+        .tags
+        .iter()
+        .map(|tag| tag.code.clone())
+        .collect();
+    assert!(tag_codes.contains(&RecipeTagCode::Vegetarian));
+    assert!(tag_codes.contains(&RecipeTagCode::Dinner));
+    assert!(tag_codes.contains(&RecipeTagCode::Lunch));
+
     Ok(())
 }

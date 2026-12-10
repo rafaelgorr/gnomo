@@ -6,6 +6,7 @@ use crate::modules::recipe::{repository::repository::RecipeRepository, service::
 
 pub mod dto;
 pub mod handler;
+pub mod implementations;
 pub mod repository;
 pub mod routes;
 pub mod service;

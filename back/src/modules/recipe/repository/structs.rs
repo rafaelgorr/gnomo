@@ -9,6 +9,18 @@ use crate::{
     modules::recipe::dto::dtos::{IngredientDto, RecipeDto, StepDto},
 };
 
+#[derive(Debug)]
+pub struct SearchDbRecipesResult {
+    pub recipe: DbRecipe,
+    pub tags: Vec<DbRecipeTag>,
+}
+
+#[derive(Debug)]
+pub struct GetDbRecipesResult {
+    pub recipe: DbRecipe,
+    pub tags: Vec<DbRecipeTag>,
+}
+
 pub struct GetDbRecipe {
     pub recipe: DbRecipe,
     pub ingredients: Vec<DbIngredient>,

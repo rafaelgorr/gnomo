@@ -3,7 +3,7 @@ import "../../../entities/recipe.tsp";
 model RecipeOutput is Recipe;
 model ListRecipeOutput is PickProperties<
   Recipe,
-  "id" | "name" | "description" | "prep_time" | "cook_time" | "created_at"
+  "id" | "name" | "description" | "prep_time" | "cook_time" | "tags" | "created_at"
 >;
 
 model GetRecipesResponse {

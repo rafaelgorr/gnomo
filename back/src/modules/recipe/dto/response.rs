@@ -98,14 +98,22 @@ impl From<RecipeAggragate> for RecipeOutput {
     }
 }
 
-impl From<DbRecipe> for ListRecipeOutput {
-    fn from(value: DbRecipe) -> Self {
+impl From<(DbRecipe, Vec<DbRecipeTag>)> for ListRecipeOutput {
+    fn from((value, tags): (DbRecipe, Vec<DbRecipeTag>)) -> Self {
         Self {
             id: value.id.to_string(),
             name: value.name,
             description: value.description,
             cook_time: value.cook_time as i64,
             prep_time: value.prep_time as i64,
+            tags: tags
+                .iter()
+                .map(|tag| RecipeTag {
+                    id: tag.id.to_string(),
+                    code: RecipeTagCode::from_str(&tag.code).unwrap(),
+                    label: tag.label.clone(),
+                })
+                .collect(),
             created_at: value.created_at.and_utc(),
         }
     }

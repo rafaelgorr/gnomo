@@ -13,7 +13,10 @@ use crate::{
 };
 
 use super::{
-    structs::{GetRecipeRepositoryResult, RepoDbRecipeParams, RepoSearchRecipesParams},
+    structs::{
+        GetDbRecipesResult, GetRecipeRepositoryResult, RepoDbRecipeParams, RepoSearchRecipesParams,
+        SearchDbRecipesResult,
+    },
     types::{CreateRecipeResult, UpdateRecipeResult},
 };
 
@@ -225,7 +228,7 @@ impl RecipeRepository {
     pub async fn seach_recipes(
         &self,
         params: RepoSearchRecipesParams,
-    ) -> Result<Vec<DbRecipe>, AppError> {
+    ) -> Result<Vec<SearchDbRecipesResult>, AppError> {
         let query = sqlx::query_as!(
             DbRecipe,
             r#"
@@ -250,11 +253,16 @@ impl RecipeRepository {
             Ok(recipes) => recipes,
             Err(error) => return Err(AppError::Database(error)),
         };
+        let mut result: Vec<SearchDbRecipesResult> = vec![];
+        for recipe in recipes {
+            let tags = self.get_tags_by_recipe_id(recipe.id).await?;
+            result.push(SearchDbRecipesResult { recipe, tags });
+        }
 
-        Ok(recipes)
+        Ok(result)
     }
 
-    pub async fn get_recipes(&self) -> Result<Vec<DbRecipe>, AppError> {
+    pub async fn get_recipes(&self) -> Result<Vec<GetDbRecipesResult>, AppError> {
         let query = sqlx::query_as!(
             DbRecipe,
             r#"
@@ -278,7 +286,13 @@ impl RecipeRepository {
             Err(error) => return Err(AppError::Database(error)),
         };
 
-        Ok(recipes)
+        let mut result: Vec<GetDbRecipesResult> = vec![];
+        for recipe in recipes {
+            let tags = self.get_tags_by_recipe_id(recipe.id).await?;
+            result.push(GetDbRecipesResult { recipe, tags });
+        }
+
+        Ok(result)
     }
 
     pub async fn get_ingredients_by_recipe_id(
