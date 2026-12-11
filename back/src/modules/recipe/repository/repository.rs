@@ -225,10 +225,27 @@ impl RecipeRepository {
         Ok(recipe_tag)
     }
 
-    pub async fn seach_recipes(
+    pub async fn search_recipes(
         &self,
         params: RepoSearchRecipesParams,
     ) -> Result<Vec<SearchDbRecipesResult>, AppError> {
+        let tag_ids: Option<Vec<Uuid>> = match params.tag_ids {
+            Some(ids) => {
+                let tag_ids: Vec<Uuid> = ids
+                    .iter()
+                    .map(|id| {
+                        if let Ok(tag_id) = Uuid::parse_str(id) {
+                            tag_id
+                        } else {
+                            panic!("Must be a valid UUID");
+                        }
+                    })
+                    .collect();
+                Some(tag_ids)
+            }
+            None => None,
+        };
+
         let query = sqlx::query_as!(
             DbRecipe,
             r#"
@@ -243,9 +260,21 @@ impl RecipeRepository {
                 R.deleted_at as "deleted_at: chrono::NaiveDateTime"
               FROM kitchen.db_recipe R
               WHERE R.deleted_at IS NULL
-                AND (R.name ILIKE '%' || $1 || '%' OR R.description ILIKE '%' || $1 || '%')                
+                AND ($1::text IS NULL 
+                      OR (
+                        unaccent(R.name) ILIKE unaccent('%' || $1 || '%') 
+                        OR unaccent(R.description) ILIKE unaccent('%' || $1 || '%'))
+                      ) 
+                AND ($2::uuid[] IS NULL OR EXISTS (
+                          SELECT 1
+                          FROM kitchen.db_tags_on_recipes TR
+                          WHERE TR.recipe_id = R.id
+                          AND TR.tag_id = ANY($2) 
+                        )
+                    )
             "#,
-            params.matcher
+            params.matcher,
+            tag_ids.as_deref()
         )
         .fetch_all(&self.db_pool);
 
@@ -370,8 +399,10 @@ impl RecipeRepository {
     pub async fn get_recipe_by_id(&self, id: Uuid) -> Result<GetRecipeRepositoryResult, AppError> {
         match self.get_cached_recipe_by_id(id.to_string()).await {
             Ok(hit) => {
-                let result: GetRecipeRepositoryResult = serde_json::from_str(&hit).unwrap();
-                return Ok(result);
+                match serde_json::from_str(&hit) {
+                    Ok(result) => return Ok(result),
+                    Err(_) => {}
+                };
             }
             _ => {}
         };

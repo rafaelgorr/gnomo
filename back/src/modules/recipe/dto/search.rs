@@ -8,5 +8,13 @@ pub struct SearchRecipesDto {
         max = 10,
         message = "Valor de busca deve ter no mínimo 3 chars e no máximo 10 chars",
     ))]
-    pub matcher: String,
+    pub matcher: Option<String>,
+
+    #[validate(length(
+        min = 1,
+        max = 100,
+        message = "O número máximo de tags em uma receita é de 100.",
+    ))]
+    #[serde(default)]
+    pub tag_ids: Option<Vec<String>>,
 }

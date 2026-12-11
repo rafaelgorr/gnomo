@@ -71,5 +71,6 @@ pub struct GetRecipeRepositoryResult(
 );
 
 pub struct RepoSearchRecipesParams {
-    pub matcher: String,
+    pub matcher: Option<String>,
+    pub tag_ids: Option<Vec<String>>,
 }

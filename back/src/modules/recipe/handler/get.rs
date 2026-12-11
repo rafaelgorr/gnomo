@@ -2,8 +2,9 @@ use std::str::FromStr;
 
 use axum::{
     Json,
-    extract::{Path, Query, State},
+    extract::{Path, State},
 };
+use axum_extra::extract::Query;
 use uuid::Uuid;
 
 use crate::{
@@ -58,10 +59,11 @@ pub async fn search_recipes(
     State(state): State<AppState>,
     Query(params): Query<SearchRecipesDto>,
 ) -> Result<Json<SearchRecipesResponse>, AppError> {
-    let SearchRecipesDto { matcher } = params;
+    let SearchRecipesDto { matcher, tag_ids } = params;
+
     let results = state
         .recipe_service
-        .search_recipes(RepoSearchRecipesParams { matcher })
+        .search_recipes(RepoSearchRecipesParams { matcher, tag_ids })
         .await?;
 
     let response: Vec<ListRecipeOutput> = results

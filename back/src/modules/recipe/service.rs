@@ -58,7 +58,7 @@ impl RecipeService {
         &self,
         params: RepoSearchRecipesParams,
     ) -> Result<Vec<SearchDbRecipesResult>, AppError> {
-        let recipes = self.recipe_repository.seach_recipes(params).await?;
+        let recipes = self.recipe_repository.search_recipes(params).await?;
 
         Ok(recipes)
     }
