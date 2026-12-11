@@ -12,6 +12,7 @@ import { SearchIcon, TagIcon } from 'lucide-react'
 import { useEffect } from 'react'
 import { useDebounce } from 'use-debounce'
 
+import type { SearchRecipes } from '@/api'
 import { useAppDispatch } from '@/store/hooks'
 
 import { useConnector } from './connector'
@@ -21,14 +22,21 @@ export function RecipeFilters() {
   const dispatch = useAppDispatch()
   const { actions, selectors } = useConnector()
 
-  const { matcher, searching, tags, selectedTagIds, checkedTagIdsLenght } = selectors
+  const { matcher, searching, tags, selectedTagIds, checkedTagIds, checkedTagIdsLenght } = selectors
 
-  const [debounced] = useDebounce(matcher, 500)
+  const [debounced] = useDebounce(matcher, 250)
   useEffect(() => {
+    const queryParams: SearchRecipes['input'] = {}
     if (debounced.length >= 3) {
-      void dispatch(actions.searchRecipes({ matcher: debounced }))
+      queryParams.matcher = debounced
     }
-  }, [debounced, actions, dispatch])
+
+    if (checkedTagIds.length > 0) {
+      queryParams.tagIds = checkedTagIds
+    }
+
+    void dispatch(actions.searchRecipes(queryParams))
+  }, [debounced, actions, dispatch, checkedTagIds])
 
   const handleSelectTag = (id: string) => {
     void dispatch(actions.toggleTag(id))
@@ -47,7 +55,7 @@ export function RecipeFilters() {
             <InputGroupAddon>
               <SearchIcon />
             </InputGroupAddon>
-            {searching ? (
+            {searching && matcher.length > 0 ? (
               <InputGroupAddon align="inline-end">
                 <Spinner />
               </InputGroupAddon>
@@ -58,7 +66,7 @@ export function RecipeFilters() {
               <Button variant="outline" size="icon" className="relative mr-2 text-xs">
                 <TagIcon />
                 <span className="rounded-full size-4 text-xs bg-primary absolute -right-2 text-white -top-2 z-10">
-                  {checkedTagIdsLenght}
+                  {searching && matcher.length === 0 ? <Spinner /> : checkedTagIdsLenght}
                 </span>
               </Button>
             }

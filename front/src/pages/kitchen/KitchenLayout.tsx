@@ -22,7 +22,7 @@ export function KitchenLayout() {
           <Spinner />
         </div>
       ) : (
-        <div className="mb-4 overflow-hidden">
+        <div className="flex-1 mb-4 overflow-hidden">
           <Outlet />
         </div>
       )}

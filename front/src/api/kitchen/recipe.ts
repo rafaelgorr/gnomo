@@ -25,19 +25,27 @@ export const getRecipes = async (): Promise<GetRecipes['output']> => {
   return data.recipes.map(mapListRecipeToDomain)
 }
 
+export type SearchRecipesQueryParams =
+  paths['/api/kitchen/recipes/search']['get']['parameters']['query']
+
 export type SearchRecipesResponse =
   paths['/api/kitchen/recipes/search']['get']['responses']['200']['content']['application/json']
 
 export type SearchRecipes = {
-  input: { matcher: string }
+  input: { matcher?: string; tagIds?: string[] }
   output: Recipe[]
 }
 
 export const searchRecipes = async (
   input: SearchRecipes['input'],
 ): Promise<GetRecipes['output']> => {
-  const { data } = await api.get<GetRecipesResponse>('/api/kitchen/recipes/search', {
-    params: input,
+  console.log(input.tagIds)
+  const { data } = await api.get<SearchRecipesResponse>('/api/kitchen/recipes/search', {
+    params: {
+      matcher: input.matcher,
+      tag_ids: input.tagIds,
+    } as SearchRecipesQueryParams,
+    paramsSerializer: { indexes: null },
   })
 
   return data.recipes.map(mapListRecipeToDomain)

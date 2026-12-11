@@ -244,8 +244,8 @@ export interface operations {
   Recipes_search: {
     parameters: {
       query?: {
-        name?: string
-        description?: string
+        matcher?: string
+        tag_ids?: string[]
       }
       header?: never
       path?: never

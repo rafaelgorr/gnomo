@@ -8,6 +8,7 @@ export const useConnector = () => {
     searching: useAppSelector(featureSelectors.isFeatureFetching('searchRecipes')),
     matcher: useAppSelector(recipeUiSelectors.getMatcher),
     selectedTagIds: useAppSelector(recipeUiSelectors.getSelectedTagIds),
+    checkedTagIds: useAppSelector(recipeUiSelectors.getCheckedTagIds),
     checkedTagIdsLenght: useAppSelector(recipeUiSelectors.getCheckedTagIdsLenght),
     tags: useAppSelector(entitiesSelectors.getRecipeTags),
   }

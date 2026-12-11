@@ -15,9 +15,9 @@ export function RecipeTagFilter(props: RecipeTagFilterProps) {
     <div className="flex gap-1 flex-wrap mt-2">
       {tags.map((tag) => (
         <Badge
+          key={tag.id}
           variant={selectedTagIds[tag.id] ? 'default' : 'outline'}
           onClick={() => onSelectTag(tag.id)}
-          key={tag.id}
         >
           {tag.label}
         </Badge>

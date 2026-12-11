@@ -18,7 +18,7 @@ interface Recipes {
 
   @get
   @route("/search")
-  search(@query name?: string, @query description?: string): SearchRecipesResponse;
+  search(@query matcher?: string, @query tag_ids?: string[]): SearchRecipesResponse;
 
   @get
   @route("/{id}")
