@@ -5,7 +5,7 @@ import type { State as UiRecipeState } from '@/store/ui/recipe'
 
 type RecipeTagFilterProps = {
   tags: RecipeTag[]
-  selectedTagIds: UiRecipeState['selectedTagIds']
+  selectedTagIds: UiRecipeState['tagIds']
   onSelectTag: (id: string) => void
 }
 

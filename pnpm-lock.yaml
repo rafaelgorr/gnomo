@@ -270,6 +270,9 @@ importers:
       lucide-react:
         specifier: ^1.67.0
         version: 1.68.0(@types/react@19.3.0)(react@19.3.1)
+      ohash:
+        specifier: ^2.0.12
+        version: 2.0.12
       react:
         specifier: ^19.2.6
         version: 19.3.1

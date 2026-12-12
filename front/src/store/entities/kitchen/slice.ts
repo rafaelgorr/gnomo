@@ -1,8 +1,8 @@
 import { createEntityAdapter, createSlice, type EntityState } from '@reduxjs/toolkit'
+import { hash } from 'ohash'
 
 import type { Recipe, RecipeTag } from '@/domain'
 import { kitchenActions } from '@/store/feature/kitchen/actions'
-import { getMatchedIndex } from '@/utils/matchedRecipes'
 
 export const adapter = createEntityAdapter<Recipe, string>({
   sortComparer: (a, b) => a.name.localeCompare(b.name),
@@ -32,9 +32,9 @@ const slice = createSlice({
       })
       .addCase(kitchenActions.searchRecipes.fulfilled, (state, action) => {
         adapter.upsertMany(state.recipes, action.payload)
-        state.matchedRecipesIds[getMatchedIndex(action.meta.arg)] = action.payload.map(
-          (recipe) => recipe.id,
-        )
+        const { matcher = '', tagIds } = action.meta.arg
+        const index = hash({ matcher, tagIds })
+        state.matchedRecipesIds[index] = action.payload.map((recipe) => recipe.id)
       })
       .addCase(kitchenActions.getRecipe.fulfilled, (state, action) => {
         adapter.upsertOne(state.recipes, action.payload)

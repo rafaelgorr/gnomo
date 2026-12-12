@@ -35,7 +35,9 @@ export function RecipeFilters() {
       queryParams.tagIds = checkedTagIds
     }
 
-    void dispatch(actions.searchRecipes(queryParams))
+    if (Object.keys(queryParams).length > 0) {
+      void dispatch(actions.searchRecipes(queryParams))
+    }
   }, [debounced, actions, dispatch, checkedTagIds])
 
   const handleSelectTag = (id: string) => {
