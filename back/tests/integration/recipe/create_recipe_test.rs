@@ -77,16 +77,17 @@ async fn create_recipe(pool: Pool<Postgres>) -> TestResult {
     assert_eq!(recipe.name, recipe_name);
     assert_eq!(recipe.description, Some(recipe_description));
 
-    assert!(recipe.ingredients.iter().any(|ingredient| {
-        vec![
-            ingredient_1.description.clone(),
-            ingredient_2.description.clone(),
-        ]
-        .contains(&ingredient.description)
+    assert_eq!(recipe.ingredients.len(), 2);
+
+    assert!(recipe.ingredients.iter().all(|ingredient| {
+        vec![&ingredient_1.description, &ingredient_2.description]
+            .contains(&&ingredient.description)
     }));
 
-    assert!(recipe.directions.iter().any(|step| {
-        vec![step_1.instruction.clone(), step_2.instruction.clone()].contains(&step.instruction)
+    assert_eq!(recipe.directions.len(), 2);
+
+    assert!(recipe.directions.iter().all(|step| {
+        vec![&step_1.instruction, &step_2.instruction].contains(&&step.instruction)
     }));
 
     assert!(recipe.tags.len() == 3);

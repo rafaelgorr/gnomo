@@ -1,3 +1,5 @@
+use std::collections::HashSet;
+
 use axum::{
     body::Body,
     http::{self, Request, StatusCode},
@@ -66,32 +68,18 @@ async fn get_recipes(pool: Pool<Postgres>) -> TestResult {
     assert_eq!(recipe.name, recipe.name);
     assert_eq!(recipe.description, recipe.description);
 
-    assert!(ingredients.len() == 2);
+    assert_eq!(ingredients.len(), 2);
 
-    assert!(
-        ingredients
-            .iter()
-            .any(|ingredient| ingredient.description == ingredient_description_1)
-    );
-    assert!(
-        ingredients
-            .iter()
-            .any(|ingredient| ingredient.description == ingredient_description_2)
-    );
+    assert!(ingredients.iter().all(|ingredient| {
+        vec![&ingredient_description_1, &ingredient_description_2]
+            .contains(&&ingredient.description)
+    }));
 
     assert_eq!(directions.len(), 2);
 
-    assert!(
-        directions
-            .iter()
-            .any(|step| step.instruction == step_1_instruction)
-    );
-
-    assert!(
-        directions
-            .iter()
-            .any(|step| step.instruction == step_2_instruction)
-    );
+    assert!(directions.iter().all(|step| {
+        vec![&step_1_instruction, &step_2_instruction].contains(&&step.instruction)
+    }));
 
     assert!(recipe.tags.len() == 3);
     let tag_codes: Vec<RecipeTagCode> = recipe.tags.iter().map(|tag| tag.code.clone()).collect();
@@ -149,29 +137,38 @@ async fn get_recipe(pool: Pool<Postgres>) -> TestResult {
 
     assert_eq!(ingredients.len(), 2);
 
+    let ingredient_descriptions_set: HashSet<String> = ingredients
+        .into_iter()
+        .map(|ingredient| ingredient.description)
+        .collect();
+
     assert!(
-        ingredients
-            .iter()
-            .any(|ingredient| ingredient.description == ingredient_description_1)
+        ingredient_descriptions_set
+            .get(&ingredient_description_1)
+            .is_some()
     );
     assert!(
-        ingredients
-            .iter()
-            .any(|ingredient| ingredient.description == ingredient_description_2)
+        ingredient_descriptions_set
+            .get(&ingredient_description_2)
+            .is_some()
     );
 
     assert_eq!(directions.len(), 2);
 
-    assert!(
-        directions
-            .iter()
-            .any(|step| step.instruction == step_1_instruction)
-    );
+    let directions_instructions_set: HashSet<String> = directions
+        .into_iter()
+        .map(|ingredient| ingredient.instruction)
+        .collect();
 
     assert!(
-        directions
-            .iter()
-            .any(|step| step.instruction == step_2_instruction)
+        directions_instructions_set
+            .get(&step_1_instruction)
+            .is_some()
+    );
+    assert!(
+        directions_instructions_set
+            .get(&step_2_instruction)
+            .is_some()
     );
 
     let mut connection = redis_pool.get().await.unwrap();
@@ -186,29 +183,38 @@ async fn get_recipe(pool: Pool<Postgres>) -> TestResult {
 
     assert_eq!(cached_ingredients.len(), 2);
 
+    let cached_ingredient_descriptions_set: HashSet<String> = cached_ingredients
+        .into_iter()
+        .map(|ingredient| ingredient.description)
+        .collect();
+
     assert!(
-        cached_ingredients
-            .iter()
-            .any(|ingredient| ingredient.description == ingredient_description_1)
+        cached_ingredient_descriptions_set
+            .get(&ingredient_description_1)
+            .is_some()
     );
     assert!(
-        cached_ingredients
-            .iter()
-            .any(|ingredient| ingredient.description == ingredient_description_2)
+        cached_ingredient_descriptions_set
+            .get(&ingredient_description_2)
+            .is_some()
     );
 
     assert_eq!(cached_directions.len(), 2);
 
-    assert!(
-        cached_directions
-            .iter()
-            .any(|step| step.instruction == step_1_instruction)
-    );
+    let cached_directions_instructions_set: HashSet<String> = cached_directions
+        .into_iter()
+        .map(|ingredient| ingredient.instruction)
+        .collect();
 
     assert!(
-        cached_directions
-            .iter()
-            .any(|step| step.instruction == step_2_instruction)
+        cached_directions_instructions_set
+            .get(&step_1_instruction)
+            .is_some()
+    );
+    assert!(
+        cached_directions_instructions_set
+            .get(&step_2_instruction)
+            .is_some()
     );
 
     Ok(())

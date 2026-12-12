@@ -175,8 +175,6 @@ async fn search_recipes_by_description(pool: Pool<Postgres>) -> TestResult {
     assert!(tag_codes.contains(&RecipeTagCode::Healthy));
     assert!(tag_codes.contains(&RecipeTagCode::QuickAndEasy));
 
-    // assert_eq!(matched_recipe.created_at, recipe.created_at);
-
     let matched_recipe_2_option = response
         .recipes
         .iter()
