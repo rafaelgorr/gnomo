@@ -5,6 +5,7 @@ import type React from 'react'
 import type { FileRoute } from '@/utils/routes'
 
 import { GnomeImage } from '../GnomeImage'
+import { Actions } from './Actions'
 import { Content } from './Content'
 import { Title } from './Title'
 
@@ -22,7 +23,7 @@ export function Page(props: PageProps) {
   return (
     <div
       {...divProps}
-      className={cn('flex flex-col h-screen max-h-full relative overflow-hidden', className)}
+      className={cn('flex flex-col gap-2 h-screen max-h-full relative overflow-hidden', className)}
     >
       <GnomeImage
         gnome={currentRoute}
@@ -34,4 +35,5 @@ export function Page(props: PageProps) {
 }
 
 Page.Title = Title
+Page.Actions = Actions
 Page.Content = Content

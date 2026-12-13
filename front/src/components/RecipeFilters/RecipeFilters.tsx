@@ -45,43 +45,41 @@ export function RecipeFilters() {
   }
 
   return (
-    <div className="flex flex-col gap-2">
-      <Collapsible>
-        <div className="flex gap-2">
-          <InputGroup>
-            <InputGroupInput
-              placeholder="Procurar uma receita..."
-              value={matcher}
-              onChange={(evt) => dispatch(actions.setMatcher(evt.target.value))}
-            />
-            <InputGroupAddon>
-              <SearchIcon />
+    <Collapsible>
+      <div className="flex gap-2">
+        <InputGroup>
+          <InputGroupInput
+            placeholder="Procurar uma receita..."
+            value={matcher}
+            onChange={(evt) => dispatch(actions.setMatcher(evt.target.value))}
+          />
+          <InputGroupAddon>
+            <SearchIcon />
+          </InputGroupAddon>
+          {searching && matcher.length > 0 ? (
+            <InputGroupAddon align="inline-end">
+              <Spinner />
             </InputGroupAddon>
-            {searching && matcher.length > 0 ? (
-              <InputGroupAddon align="inline-end">
-                <Spinner />
-              </InputGroupAddon>
-            ) : null}
-          </InputGroup>
-          <CollapsibleTrigger
-            render={
-              <Button variant="outline" size="icon" className="relative mr-2 text-xs">
-                <TagIcon />
-                <span className="rounded-full size-4 text-xs bg-primary absolute -right-2 text-white -top-2 z-10">
-                  {searching && matcher.length === 0 ? <Spinner /> : checkedTagIdsLenght}
-                </span>
-              </Button>
-            }
-          />
-        </div>
-        <CollapsibleContent>
-          <RecipeTagFilter
-            tags={tags}
-            selectedTagIds={selectedTagIds}
-            onSelectTag={handleSelectTag}
-          />
-        </CollapsibleContent>
-      </Collapsible>
-    </div>
+          ) : null}
+        </InputGroup>
+        <CollapsibleTrigger
+          render={
+            <Button variant="outline" size="icon" className="relative mr-2 text-xs">
+              <TagIcon />
+              <span className="rounded-full size-4 text-xs bg-primary absolute -right-2 text-white -top-2 z-10">
+                {searching && matcher.length === 0 ? <Spinner /> : checkedTagIdsLenght}
+              </span>
+            </Button>
+          }
+        />
+      </div>
+      <CollapsibleContent>
+        <RecipeTagFilter
+          tags={tags}
+          selectedTagIds={selectedTagIds}
+          onSelectTag={handleSelectTag}
+        />
+      </CollapsibleContent>
+    </Collapsible>
   )
 }

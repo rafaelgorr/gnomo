@@ -37,8 +37,10 @@ export function Recipes() {
   return (
     <Page>
       <Page.Title>Cozinha do gnomo</Page.Title>
-      <Page.Content className="flex gap-2 flex-col pt-2 overflow-x-hidden">
+      <Page.Actions>
         <RecipeFilters />
+      </Page.Actions>
+      <Page.Content className="flex gap-2 flex-col overflow-x-hidden">
         {loading
           ? loadingSkelonts
           : recipes.map((recipe) => {
@@ -48,7 +50,10 @@ export function Recipes() {
                   variant="outline"
                   className="bg-primary/25"
                   onClick={() =>
-                    navigate({ to: '/kitchen/recipes/$recipeId', params: { recipeId: recipe.id } })
+                    navigate({
+                      to: '/kitchen/recipes/$recipeId',
+                      params: { recipeId: recipe.id },
+                    })
                   }
                 >
                   <ItemContent>
