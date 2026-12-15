@@ -6,7 +6,7 @@ use axum::{
 };
 use back::{
     contracts::kitchen::models::{GetRecipeResponse, GetRecipesResponse, RecipeTagCode},
-    modules::recipe::{dto::dtos::RecipeDto, repository::structs::GetRecipeRepositoryResult},
+    modules::recipe::{dto::dtos::RecipeDto, repository::get::types::GetRecipeRepositoryResult},
 };
 use redis::AsyncCommands;
 use sqlx::{Pool, Postgres};

@@ -1,6 +1,5 @@
 use back::{
-    contracts::kitchen::models::RecipeTagCode,
-    modules::recipe::repository::repository::RecipeRepository,
+    contracts::kitchen::models::RecipeTagCode, modules::recipe::repository::RecipeRepository,
 };
 use sqlx::{Pool, Postgres};
 

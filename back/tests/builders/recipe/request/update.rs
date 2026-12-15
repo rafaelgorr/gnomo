@@ -3,7 +3,7 @@ use back::{
         RecipeTagCode, UpdateIngredientInput, UpdateRecipeInput, UpdateRecipeRequest,
         UpdateRecipeStepInput,
     },
-    modules::recipe::repository::repository::RecipeRepository,
+    modules::recipe::repository::RecipeRepository,
 };
 use sqlx::{Pool, Postgres};
 

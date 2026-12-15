@@ -3,7 +3,8 @@ use back::{
     modules::recipe::{
         dto::dtos::{IngredientDto, RecipeDto, StepDto},
         repository::{
-            repository::RecipeRepository, structs::RepoDbRecipeParams, types::CreateRecipeResult,
+            RecipeRepository,
+            create::types::{CreateDbRecipeParams, CreateRecipeResult},
         },
     },
 };
@@ -83,7 +84,7 @@ impl TestBuilder<RecipeDto, CreateRecipeResult> for RecipeBuilder {
             .collect();
 
         let (recipe, ingredients, directions, tags) = recipe_repository
-            .create_recipe(RepoDbRecipeParams::new(
+            .create_recipe(CreateDbRecipeParams::new(
                 RecipeDto {
                     name: self.recipe.name.clone(),
                     description: self.recipe.description.clone(),
