@@ -6,7 +6,7 @@ use crate::models::{
     db_ingredient::DbIngredient, db_recipe::DbRecipe, db_recipe_step::DbRecipeStep,
 };
 
-use super::structs::GetDbRecipe;
+use super::get::types::GetDbRecipe;
 
 pub struct GetRecipesAggragate {
     pub recipes: Vec<DbRecipe>,

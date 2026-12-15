@@ -3,13 +3,6 @@ use crate::models::{
     db_recipe_tag::DbRecipeTag,
 };
 
-pub type CreateRecipeResult = (
-    DbRecipe,
-    Vec<DbIngredient>,
-    Vec<DbRecipeStep>,
-    Vec<DbRecipeTag>,
-);
-
 pub type UpdateRecipeResult = (
     DbRecipe,
     Vec<DbIngredient>,

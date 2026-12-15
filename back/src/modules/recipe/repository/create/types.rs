@@ -1,4 +1,3 @@
-use serde::{Deserialize, Serialize};
 use uuid::Uuid;
 
 use crate::{
@@ -9,25 +8,7 @@ use crate::{
     modules::recipe::dto::dtos::{IngredientDto, RecipeDto, StepDto},
 };
 
-#[derive(Debug)]
-pub struct SearchDbRecipesResult {
-    pub recipe: DbRecipe,
-    pub tags: Vec<DbRecipeTag>,
-}
-
-#[derive(Debug)]
-pub struct GetDbRecipesResult {
-    pub recipe: DbRecipe,
-    pub tags: Vec<DbRecipeTag>,
-}
-
-pub struct GetDbRecipe {
-    pub recipe: DbRecipe,
-    pub ingredients: Vec<DbIngredient>,
-    pub directions: Vec<DbRecipeStep>,
-}
-
-pub struct RepoDbRecipeParams {
+pub struct CreateDbRecipeParams {
     pub name: String,
     pub description: Option<String>,
     pub prep_time: i32,
@@ -37,7 +18,7 @@ pub struct RepoDbRecipeParams {
     pub tag_ids: Vec<Uuid>,
 }
 
-impl RepoDbRecipeParams {
+impl CreateDbRecipeParams {
     pub fn new(
         recipe: RecipeDto,
         ingredients: Vec<IngredientDto>,
@@ -62,15 +43,9 @@ impl RepoDbRecipeParams {
     }
 }
 
-#[derive(Serialize, Deserialize, Debug)]
-pub struct GetRecipeRepositoryResult(
-    pub DbRecipe,
-    pub Vec<DbIngredient>,
-    pub Vec<DbRecipeStep>,
-    pub Vec<DbRecipeTag>,
+pub type CreateRecipeResult = (
+    DbRecipe,
+    Vec<DbIngredient>,
+    Vec<DbRecipeStep>,
+    Vec<DbRecipeTag>,
 );
-
-pub struct RepoSearchRecipesParams {
-    pub matcher: Option<String>,
-    pub tag_ids: Option<Vec<String>>,
-}
