@@ -15,8 +15,8 @@ use crate::{
         RecipeOutput, RecipeTag, RecipeTagCode, SearchRecipesResponse,
     },
     modules::recipe::{
-        dto::{response::RecipeAggragate, search::SearchRecipesDto},
-        repository::structs::{GetRecipeRepositoryResult, RepoSearchRecipesParams},
+        dto::{get::Recipe, search::SearchRecipesDto},
+        repository::get::types::GetRecipeRepositoryResult,
     },
 };
 
@@ -43,7 +43,7 @@ pub async fn get_recipe(
             Err(error) => return Err(error),
         };
 
-    let recipe_response = RecipeOutput::from(RecipeAggragate {
+    let recipe_response = RecipeOutput::from(Recipe {
         recipe,
         ingredients,
         directions,
@@ -59,12 +59,7 @@ pub async fn search_recipes(
     State(state): State<AppState>,
     Query(params): Query<SearchRecipesDto>,
 ) -> Result<Json<SearchRecipesResponse>, AppError> {
-    let SearchRecipesDto { matcher, tag_ids } = params;
-
-    let results = state
-        .recipe_service
-        .search_recipes(RepoSearchRecipesParams { matcher, tag_ids })
-        .await?;
+    let results = state.recipe_service.search_recipes(params).await?;
 
     let response: Vec<ListRecipeOutput> = results
         .into_iter()

@@ -5,17 +5,18 @@ use crate::{
     models::{
         db_ingredient::DbIngredient, db_recipe_step::DbRecipeStep, db_recipe_tag::DbRecipeTag,
     },
-    modules::recipe::repository::repository::RecipeRepository,
+    modules::recipe::repository::RecipeRepository,
 };
 
 use super::{
-    dto::dtos::{IngredientDto, RecipeDto, StepDto},
+    dto::{
+        dtos::{IngredientDto, RecipeDto, StepDto},
+        search::SearchRecipesDto,
+    },
     repository::{
-        structs::{
-            GetDbRecipesResult, GetRecipeRepositoryResult, RepoDbRecipeParams,
-            RepoSearchRecipesParams, SearchDbRecipesResult,
-        },
-        types::{CreateRecipeResult, UpdateRecipeResult},
+        create::types::{CreateDbRecipeParams, CreateRecipeResult},
+        get::types::{GetDbRecipesResult, GetRecipeRepositoryResult, SearchDbRecipesResult},
+        update::types::UpdateRecipeResult,
     },
 };
 
@@ -56,9 +57,9 @@ impl RecipeService {
 
     pub async fn search_recipes(
         &self,
-        params: RepoSearchRecipesParams,
+        dtos: SearchRecipesDto,
     ) -> Result<Vec<SearchDbRecipesResult>, AppError> {
-        let recipes = self.recipe_repository.search_recipes(params).await?;
+        let recipes = self.recipe_repository.search_recipes(dtos).await?;
 
         Ok(recipes)
     }
@@ -84,7 +85,7 @@ impl RecipeService {
 
         let recipe = self
             .recipe_repository
-            .create_recipe(RepoDbRecipeParams::new(
+            .create_recipe(CreateDbRecipeParams::new(
                 recipe_dto,
                 ingredients,
                 directions,
@@ -106,7 +107,7 @@ impl RecipeService {
             .recipe_repository
             .update_recipe(
                 id,
-                RepoDbRecipeParams::new(recipe_dto, ingredients, directions, tag_ids),
+                CreateDbRecipeParams::new(recipe_dto, ingredients, directions, tag_ids),
             )
             .await;
 

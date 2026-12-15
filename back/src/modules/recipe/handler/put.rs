@@ -9,7 +9,7 @@ use crate::{
     app_error::AppError,
     app_state::AppState,
     contracts::kitchen::models::{RecipeOutput, UpdateRecipeRequest, UpdateRecipeResponse},
-    modules::recipe::dto::{response::RecipeAggragate, update::UpdateRecipeRequestDto},
+    modules::recipe::dto::{get::Recipe, update::UpdateRecipeRequestDto},
 };
 
 pub async fn update_recipe(
@@ -35,7 +35,7 @@ pub async fn update_recipe(
         .update_recipe(recipe_id, (recipe, ingredients, directions, tag_ids))
         .await?;
 
-    let recipe = RecipeOutput::from(RecipeAggragate {
+    let recipe = RecipeOutput::from(Recipe {
         recipe,
         ingredients,
         directions,
