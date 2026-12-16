@@ -1,5 +1,7 @@
 import "../../../entities/recipe.tsp";
 
+using TypeSpec.Http;
+
 model CreateRecipeInput is OmitProperties<
   Recipe,
   "id" | "ingredients" | "directions" | "tags" | "created_at"
@@ -16,4 +18,8 @@ model CreateRecipeRequest {
 
 model CreateRecipeResponse {
   recipe: RecipeOutput;
+}
+
+model UploadRecipeResponse {
+  url: string;
 }

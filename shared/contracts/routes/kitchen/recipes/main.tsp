@@ -7,6 +7,10 @@ using Http;
 
 namespace Kitchen;
 
+model ImageFile extends File {
+  contentType: "image/jpeg" | "image/png" | "image/webp";
+}
+
 @route("/api/kitchen/recipes")
 interface Recipes {
   @get
@@ -26,6 +30,16 @@ interface Recipes {
 
   @post
   create(@body request: CreateRecipeRequest): CreateRecipeResponse;
+
+  @post
+  @route("/{id}/upload_image")
+  upload_file(
+    @header contentType: "multipart/form-data",
+    @path id: string,
+    @multipartBody body: {
+      file: HttpPart<ImageFile>;
+    },
+  ): UploadRecipeResponse;
 
   @put
   @route("/{id}")
