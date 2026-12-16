@@ -1,6 +1,5 @@
 use sqlx::{Pool, Postgres};
 
-pub mod adapters;
 pub mod create;
 pub mod delete;
 pub mod get;

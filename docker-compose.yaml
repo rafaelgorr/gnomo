@@ -29,6 +29,63 @@ services:
       - gnome_redis_data:/data
     environment:
       - REDIS_ARGS=--requirepass your_strong_password --appendonly yes
+  rustfs_perms:
+    image: alpine
+    container_name: gnomo-rustfs-perms
+    user: root
+    volumes:
+      - gnome_rustfs_data:/fix/prod_data
+      - gnome_rustfs_logs:/fix/prod_logs
+      - gnome_local_rustfs_data:/fix/local_data
+      - gnome_local_rustfs_logs:/fix/local_logs
+      - gnome_test_rustfs_data:/fix/test_data
+      - gnome_test_rustfs_logs:/fix/test_logs
+    command: chown -R 10001:10001 /fix
+
+  init-rustfs:
+    image: amazon/aws-cli:latest
+    container_name: gnomo-rustfs-init
+    depends_on:
+      rustfs_perms:
+        condition: service_completed_successfully
+      rustfs:
+        condition: service_started
+      local_rustfs:
+        condition: service_started
+      test_rustfs:
+        condition: service_started
+    entrypoint: ["/bin/sh", "-c"]
+    command:
+      - |
+        sleep 5
+        aws --endpoint-url http://gnomo-rustfs:9000 s3api create-bucket --bucket bucket-creation-by-api
+        aws --endpoint-url http://gnomo-local-rustfs:9000 s3api create-bucket --bucket bucket-creation-by-api
+        aws --endpoint-url http://gnomo-test-rustfs:9000 s3api create-bucket --bucket bucket-creation-by-api
+    environment:
+      AWS_ACCESS_KEY_ID: rustfsadmin
+      AWS_SECRET_ACCESS_KEY: rustfsadmin
+      AWS_DEFAULT_REGION: us-east-1
+  rustfs:
+    image: rustfs/rustfs:latest
+    container_name: gnomo-rustfs
+    depends_on:
+      rustfs_perms:
+        condition: service_completed_successfully
+    ports:
+      - "9000:9000"
+      - "9001:9001"
+    volumes:
+      - gnome_rustfs_data:/data
+      - gnome_rustfs_logs:/logs
+    environment:
+      RUSTFS_VOLUMES: "/data"
+      RUSTFS_ADDRESS: ":9000"
+      RUSTFS_CONSOLE_ADDRESS: ":9001"
+      RUSTFS_CONSOLE_ENABLE: "true"
+      RUSTFS_OBS_LOGGER_LEVEL: error
+      RUSTFS_OBS_LOG_DIRECTORY: "/logs"
+      RUSTFS_ACCESS_KEY: "rustfsadmin"
+      RUSTFS_SECRET_KEY: "rustfsadmin"
   back:
     build:
       context: .
@@ -88,6 +145,27 @@ services:
       - gnome_local_redis_data:/data
     environment:
       - REDIS_ARGS=--requirepass your_strong_password --appendonly yes
+  local_rustfs:
+    image: rustfs/rustfs:latest
+    container_name: gnomo-local-rustfs
+    depends_on:
+      rustfs_perms:
+        condition: service_completed_successfully
+    ports:
+      - "9002:9000"
+      - "9003:9001"
+    volumes:
+      - gnome_local_rustfs_data:/data
+      - gnome_local_rustfs_logs:/logs
+    environment:
+      RUSTFS_VOLUMES: "/data"
+      RUSTFS_ADDRESS: ":9000"
+      RUSTFS_CONSOLE_ADDRESS: ":9001"
+      RUSTFS_CONSOLE_ENABLE: "true"
+      RUSTFS_OBS_LOGGER_LEVEL: error
+      RUSTFS_OBS_LOG_DIRECTORY: "/logs"
+      RUSTFS_ACCESS_KEY: "rustfsadmin"
+      RUSTFS_SECRET_KEY: "rustfsadmin"
   # Test services
   test_db:
     image: postgres:18
@@ -113,11 +191,38 @@ services:
       - gnome_test_redis_data:/data
     environment:
       - REDIS_ARGS=--requirepass your_strong_password --appendonly yes
+  test_rustfs:
+    image: rustfs/rustfs:latest
+    container_name: gnomo-test-rustfs
+    depends_on:
+      rustfs_perms:
+        condition: service_completed_successfully
+    ports:
+      - "9004:9000"
+      - "9005:9001"
+    volumes:
+      - gnome_test_rustfs_data:/data
+      - gnome_test_rustfs_logs:/logs
+    environment:
+      RUSTFS_VOLUMES: "/data"
+      RUSTFS_ADDRESS: ":9000"
+      RUSTFS_CONSOLE_ADDRESS: ":9001"
+      RUSTFS_CONSOLE_ENABLE: "true"
+      RUSTFS_OBS_LOGGER_LEVEL: error
+      RUSTFS_OBS_LOG_DIRECTORY: "/logs"
+      RUSTFS_ACCESS_KEY: "rustfsadmin"
+      RUSTFS_SECRET_KEY: "rustfsadmin"
 
 volumes:
   gnome_db_data:
   gnome_local_db_data:
   gnome_test_db_data:
+  gnome_rustfs_data:
+  gnome_rustfs_logs:
+  gnome_local_rustfs_data:
+  gnome_local_rustfs_logs:
+  gnome_test_rustfs_data:
+  gnome_test_rustfs_logs:
   gnome_local_redis_data:
     driver: local
   gnome_test_redis_data:

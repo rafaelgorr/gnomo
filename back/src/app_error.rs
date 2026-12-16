@@ -13,6 +13,9 @@ pub enum AppError {
     #[error("Redis error occurred")]
     RedisError(String),
 
+    #[error("AWS S3 error occurred")]
+    AwsS3Error(String),
+
     #[error("Requested resource was not found")]
     NotFound,
 
@@ -43,6 +46,7 @@ impl IntoResponse for AppError {
                 (StatusCode::INTERNAL_SERVER_ERROR, message.to_string())
             }
             AppError::RedisError(msg) => (StatusCode::INTERNAL_SERVER_ERROR, msg),
+            AppError::AwsS3Error(msg) => (StatusCode::INTERNAL_SERVER_ERROR, msg),
             AppError::NotFound => (StatusCode::NOT_FOUND, self.to_string()),
             AppError::BadRequest(msg) => (StatusCode::BAD_REQUEST, msg),
             AppError::RouteNotFound => (StatusCode::NOT_FOUND, self.to_string()),

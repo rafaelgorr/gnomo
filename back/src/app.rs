@@ -7,18 +7,24 @@ use axum::{
 };
 use sqlx::{Pool, Postgres};
 
-use std::net::SocketAddr;
+use std::{net::SocketAddr, sync::Arc};
 
 use crate::{
-    app_error::fallback_handler, app_state::AppState, modules,
+    app_error::fallback_handler, app_state::AppState, client::aws::AwsS3Client, modules,
     utils::shutdown_signal::shutdown_signal,
 };
 
 use tower_http::cors::CorsLayer;
 
-pub async fn create_app(db_pool: &Pool<Postgres>, redis_pool: &deadpool_redis::Pool) -> Router {
+pub async fn create_app(
+    db_pool: &Pool<Postgres>,
+    redis_pool: &deadpool_redis::Pool,
+    aws_config: &aws_sdk_s3::Config,
+) -> Router {
+    let aws_s3_client = Arc::new(AwsS3Client::new(aws_config));
+
     let app_state = AppState {
-        recipe_service: modules::recipe::create_recipe_module(db_pool, redis_pool),
+        recipe_service: modules::recipe::create_recipe_module(db_pool, redis_pool, aws_s3_client),
     };
 
     let allowed_origin = "http://localhost:3030"

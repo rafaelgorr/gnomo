@@ -1,7 +1,11 @@
+use std::sync::Arc;
+
+use aws_sdk_s3::primitives::ByteStream;
 use uuid::Uuid;
 
 use crate::{
     app_error::AppError,
+    client::aws::AwsS3Client,
     models::{
         db_ingredient::DbIngredient, db_recipe_step::DbRecipeStep, db_recipe_tag::DbRecipeTag,
     },
@@ -22,12 +26,14 @@ use super::{
 
 pub struct RecipeService {
     recipe_repository: RecipeRepository,
+    aws_s3_client: Arc<AwsS3Client>,
 }
 
 impl RecipeService {
-    pub fn new(repository: RecipeRepository) -> Self {
+    pub fn new(repository: RecipeRepository, aws_s3_client: Arc<AwsS3Client>) -> Self {
         Self {
             recipe_repository: repository,
+            aws_s3_client,
         }
     }
 
@@ -109,9 +115,9 @@ impl RecipeService {
                 id,
                 CreateDbRecipeParams::new(recipe_dto, ingredients, directions, tag_ids),
             )
-            .await;
+            .await?;
 
-        recipe
+        Ok(recipe)
     }
 
     pub async fn delete_recipe(&self, id: Uuid) -> Result<(), AppError> {

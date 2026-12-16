@@ -1,6 +1,8 @@
 use back::{
     app::{create_app, setup_app_server},
-    utils::{connection::connect_to_db, redis::create_redis_connection_pool},
+    utils::{
+        aws::create_aws_config, connection::connect_to_db, redis::create_redis_connection_pool,
+    },
 };
 
 #[tokio::main]
@@ -10,7 +12,12 @@ async fn main() -> Result<(), sqlx::Error> {
         Ok(connection) => connection,
         Err(error) => panic!("{}", error.to_string()),
     };
-    let app = create_app(&pool, &redis_pool).await;
+    let aws_config = match create_aws_config().await {
+        Ok(config) => config,
+        Err(error) => panic!("{}", error.to_string()),
+    };
+
+    let app = create_app(&pool, &redis_pool, &aws_config).await;
     setup_app_server(&pool, app).await;
 
     Ok(())

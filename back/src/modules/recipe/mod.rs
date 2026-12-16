@@ -2,7 +2,10 @@ use std::sync::Arc;
 
 use sqlx::{Pool, Postgres};
 
-use crate::modules::recipe::{repository::RecipeRepository, service::RecipeService};
+use crate::{
+    client::aws::AwsS3Client,
+    modules::recipe::{repository::RecipeRepository, service::RecipeService},
+};
 
 pub mod dto;
 pub mod handler;
@@ -14,9 +17,10 @@ pub mod service;
 pub fn create_recipe_module(
     db_pool: &Pool<Postgres>,
     redis_pool: &deadpool_redis::Pool,
+    aws_s3_client: Arc<AwsS3Client>,
 ) -> Arc<RecipeService> {
     let recipe_repository = RecipeRepository::new(db_pool, redis_pool);
-    let recipe_service = Arc::new(RecipeService::new(recipe_repository));
+    let recipe_service = Arc::new(RecipeService::new(recipe_repository, aws_s3_client));
 
     recipe_service
 }
