@@ -55,12 +55,37 @@ services:
       test_rustfs:
         condition: service_started
     entrypoint: ["/bin/sh", "-c"]
+    volumes:
+      - ./tooling/docker/back/bucket-policy.json:/bucket-policy.json:ro
     command:
       - |
+        set -e
         sleep 5
-        aws --endpoint-url http://gnomo-rustfs:9000 s3api create-bucket --bucket bucket-creation-by-api
-        aws --endpoint-url http://gnomo-local-rustfs:9000 s3api create-bucket --bucket bucket-creation-by-api
-        aws --endpoint-url http://gnomo-test-rustfs:9000 s3api create-bucket --bucket bucket-creation-by-api
+        # Production
+        aws --endpoint-url http://gnomo-rustfs:9000 s3api create-bucket \
+          --bucket bucket-creation-by-api || true
+
+        aws --endpoint-url http://gnomo-rustfs:9000 s3api put-bucket-policy \
+          --bucket bucket-creation-by-api \
+          --policy file:///bucket-policy.json
+
+        # Local
+        aws --endpoint-url http://gnomo-local-rustfs:9000 s3api create-bucket \
+          --bucket bucket-creation-by-api || true
+
+        aws --endpoint-url http://gnomo-local-rustfs:9000 s3api put-bucket-policy \
+          --bucket bucket-creation-by-api \
+          --policy file:///bucket-policy.json
+
+        # Test
+        aws --endpoint-url http://gnomo-test-rustfs:9000 s3api create-bucket \
+          --bucket bucket-creation-by-api || true
+
+        aws --endpoint-url http://gnomo-test-rustfs:9000 s3api put-bucket-policy \
+          --bucket bucket-creation-by-api \
+          --policy file:///bucket-policy.json
+
+        echo "RustFS initialization completed!"
     environment:
       AWS_ACCESS_KEY_ID: rustfsadmin
       AWS_SECRET_ACCESS_KEY: rustfsadmin
