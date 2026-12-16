@@ -1,10 +1,12 @@
-use aws_sdk_s3::{Client, Config, error::DisplayErrorContext, primitives::ByteStream};
+use aws_sdk_s3::{Client, Config, primitives::ByteStream};
 
 use crate::app_error::AppError;
 
 pub struct AwsS3Client {
     client: Client,
 }
+
+pub const AWS_S3_BUCKET_NAME: &str = "bucket-creation-by-api";
 
 impl AwsS3Client {
     pub fn new(config: &Config) -> Self {
@@ -17,17 +19,14 @@ impl AwsS3Client {
         let send_object = self
             .client
             .put_object()
-            .bucket("bucket-creation-by-api")
+            .bucket(AWS_S3_BUCKET_NAME)
             .key(key)
             .body(body)
             .send();
 
         match send_object.await {
             Ok(_) => Ok(()),
-            Err(error) => {
-                dbg!("{}", DisplayErrorContext(&error));
-                return Err(AppError::AwsS3Error(error.to_string()));
-            }
+            Err(error) => Err(AppError::AwsS3Error(error.to_string())),
         }
     }
 }

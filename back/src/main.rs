@@ -12,7 +12,7 @@ async fn main() -> Result<(), sqlx::Error> {
         Ok(connection) => connection,
         Err(error) => panic!("{}", error.to_string()),
     };
-    let aws_config = match create_aws_config().await {
+    let (aws_config, _) = match create_aws_config().await {
         Ok(config) => config,
         Err(error) => panic!("{}", error.to_string()),
     };

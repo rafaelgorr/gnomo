@@ -173,6 +173,18 @@ pub struct UpdateRecipeStepInput {
     pub instruction: String,
 }
 
+/// UploadRecipeResponse
+#[derive(Debug, Clone, Serialize, Deserialize)]
+pub struct UploadRecipeResponse {
+    pub url: String,
+}
+
+/// RecipesUploadFileRequestBody
+#[derive(Debug, Clone, Serialize, Deserialize)]
+pub struct RecipesUploadFileRequestBody {
+    pub file: serde_json::Value,
+}
+
 /// RecipesCreateRequest
 #[derive(Debug, Clone, Serialize)]
 pub struct RecipesCreateRequest {
@@ -182,6 +194,11 @@ pub struct RecipesCreateRequest {
 #[derive(Debug, Clone, Serialize)]
 pub struct RecipesUpdateRequest {
     pub body: UpdateRecipeRequest,
+}
+/// RecipesUploadFileRequest
+#[derive(Debug, Clone, Serialize)]
+pub struct RecipesUploadFileRequest {
+    pub body: RecipesUploadFileRequestBody,
 }
 /// The request has succeeded.
 #[derive(Debug, Clone, Deserialize)]
@@ -212,4 +229,9 @@ pub struct RecipesGetResponse200 {
 #[derive(Debug, Clone, Deserialize)]
 pub struct RecipesUpdateResponse200 {
     pub body: UpdateRecipeResponse,
+}
+/// The request has succeeded.
+#[derive(Debug, Clone, Deserialize)]
+pub struct RecipesUploadFileResponse200 {
+    pub body: UploadRecipeResponse,
 }

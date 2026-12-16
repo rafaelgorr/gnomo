@@ -1,6 +1,7 @@
 use std::sync::Arc;
 
 use aws_sdk_s3::primitives::ByteStream;
+use axum::extract::Multipart;
 use uuid::Uuid;
 
 use crate::{
@@ -118,6 +119,43 @@ impl RecipeService {
             .await?;
 
         Ok(recipe)
+    }
+
+    pub async fn upload_recipe_image(
+        &self,
+        id: Uuid,
+        mut multipart: Multipart,
+    ) -> Result<String, AppError> {
+        let field = match multipart.next_field().await {
+            Ok(image) => image.unwrap(),
+            Err(error) => return Err(AppError::ValidationError(error.to_string())),
+        };
+
+        let extension = std::path::Path::new(field.file_name().unwrap_or(""))
+            .extension()
+            .and_then(|ext| ext.to_str())
+            .map(|ext| ext.to_lowercase())
+            .unwrap_or(String::new());
+
+        if !vec!["png", "jpg", "jpge"].contains(&extension.as_str()) {
+            return Err(AppError::ValidationError(format!(
+                "Invalid file extensions, expected: png, jpg, jpge, received: {}",
+                extension
+            )));
+        }
+
+        let body = match field.bytes().await {
+            Ok(b) => b,
+            Err(error) => return Err(AppError::ValidationError(error.to_string())),
+        };
+
+        let byte_stream = ByteStream::from(body);
+        let key: String = format!("recipes/{}.{}", id, extension);
+        self.aws_s3_client
+            .put_object(key.clone(), byte_stream)
+            .await?;
+
+        Ok(key)
     }
 
     pub async fn delete_recipe(&self, id: Uuid) -> Result<(), AppError> {

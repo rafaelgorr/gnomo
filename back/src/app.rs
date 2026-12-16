@@ -25,6 +25,7 @@ pub async fn create_app(
 
     let app_state = AppState {
         recipe_service: modules::recipe::create_recipe_module(db_pool, redis_pool, aws_s3_client),
+        aws_config: Arc::new(aws_config.clone()),
     };
 
     let allowed_origin = "http://localhost:3030"
