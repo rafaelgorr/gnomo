@@ -8,6 +8,7 @@ import { useAppDispatch } from '@/store/hooks'
 
 import { CardIconBackground } from './CardIconBackground'
 import { useConnector } from './connector'
+import { RecipeImageUpload } from './RecipeImageUpload/RecipeImageUpload'
 
 type RecipePageContentProps = {
   recipe?: Recipe
@@ -28,6 +29,7 @@ export function RecipePageContent(props: RecipePageContentProps) {
     <>
       <Page.Title>{recipe.name}</Page.Title>
       <Page.Content className="flex flex-col gap-4">
+        <RecipeImageUpload recipe={recipe} />
         <div className="flex flex-col">
           <p className="min-h-8">{recipe.description}</p>
           <p className="text-xs text-accent-foreground self-end">

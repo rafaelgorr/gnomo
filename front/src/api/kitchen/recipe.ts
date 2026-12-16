@@ -134,3 +134,25 @@ export const getRecipeTags = async (): Promise<GetRecipeTags['output']> => {
 
   return data.tags.map(mapRecipeTagToDomain)
 }
+
+export type UploadRecipeImageResponse =
+  paths['/api/kitchen/recipes/{id}/upload_image']['post']['responses']['200']['content']['application/json']
+
+export type UploadRecipeImage = {
+  input: { id: string; file: File }
+  output: { url: string }
+}
+
+export const uploadRecipeImage = async (
+  input: UploadRecipeImage['input'],
+): Promise<UploadRecipeImage['output']> => {
+  const formData = new FormData()
+  formData.append('file', input.file)
+
+  const { data } = await api.post<UploadRecipeImageResponse>(
+    `/api/kitchen/recipes/${input.id}/upload_image`,
+    formData,
+  )
+
+  return { url: data.url }
+}

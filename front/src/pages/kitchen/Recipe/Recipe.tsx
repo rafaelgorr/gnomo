@@ -25,7 +25,7 @@ export function Recipe() {
 
   return (
     <Page loading={fetching}>
-      <RecipePageContent recipe={recipe} />{' '}
+      <RecipePageContent recipe={recipe} />
     </Page>
   )
 }

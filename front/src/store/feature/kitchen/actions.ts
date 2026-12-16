@@ -62,6 +62,18 @@ export const kitchenActions = {
       }
     },
   ),
+  uploadRecipeImage: createAsyncThunk(
+    `${prefix}/uploadRecipeImage`,
+    async (params: kitchenApi.UploadRecipeImage['input'], thunkApi) => {
+      try {
+        const result = await kitchenApi.uploadRecipeImage(params)
+
+        return result
+      } catch (e) {
+        return thunkApi.rejectWithValue(e)
+      }
+    },
+  ),
   deleteRecipe: createAsyncThunk(
     `${prefix}/deleteRecipe`,
     async (params: kitchenApi.DeleteRecipe['input'], thunkApi) => {

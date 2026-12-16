@@ -26,6 +26,7 @@ export type Recipe = {
   ingredients: Ingredient[]
   directions: RecipeStep[]
   tags: RecipeTag[]
+  imageUrl: string | null
 }
 
 export type CreateRecipeInput = Pick<Recipe, 'name' | 'description' | 'cookTime' | 'prepTime'>

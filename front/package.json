@@ -23,6 +23,7 @@
     "ohash": "^2.0.12",
     "react": "^19.2.6",
     "react-dom": "^19.2.6",
+    "react-dropzone": "^20.2.3",
     "react-hook-form": "^7.92.0",
     "react-redux": "^9.3.1",
     "redux-logger": "^3.0.6",
