@@ -39,6 +39,7 @@ impl RecipeRepository {
                 R.description,
                 R.cook_time,
                 R.prep_time,
+                R.image_key,
                 R.created_at as "created_at: chrono::NaiveDateTime",
                 R.updated_at as "updated_at: chrono::NaiveDateTime",
                 R.deleted_at as "deleted_at: chrono::NaiveDateTime"
@@ -85,6 +86,7 @@ impl RecipeRepository {
                 R.description,
                 R.cook_time,
                 R.prep_time,
+                R.image_key,
                 R.created_at as "created_at: chrono::NaiveDateTime",
                 R.updated_at as "updated_at: chrono::NaiveDateTime",
                 R.deleted_at as "deleted_at: chrono::NaiveDateTime"
@@ -128,6 +130,7 @@ impl RecipeRepository {
                 R.description,
                 R.cook_time,
                 R.prep_time,
+                R.image_key,
                 R.created_at as "created_at: chrono::NaiveDateTime",
                 R.updated_at as "updated_at: chrono::NaiveDateTime",
                 R.deleted_at as "deleted_at: chrono::NaiveDateTime"

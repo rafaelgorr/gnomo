@@ -86,6 +86,7 @@ pub struct RecipeOutput {
     pub description: Option<String>,
     pub prep_time: i64,
     pub cook_time: i64,
+    pub image_url: Option<String>,
     pub ingredients: Vec<Ingredient>,
     pub directions: Vec<RecipeStep>,
     pub tags: Vec<RecipeTag>,

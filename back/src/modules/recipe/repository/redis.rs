@@ -28,4 +28,14 @@ impl RecipeRepository {
 
         Ok(cached)
     }
+
+    pub async fn delete_cached_recipe_by_id(
+        &self,
+        id: String,
+    ) -> Result<String, deadpool_redis::PoolError> {
+        let mut connection = self.redis_pool.get().await?;
+        let cached = connection.del(id).await?;
+
+        Ok(cached)
+    }
 }

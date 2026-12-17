@@ -32,6 +32,7 @@ model Recipe {
   description?: string;
   prep_time: int32;
   cook_time: int32;
+  image_url?: string;
   ingredients: Ingredient[];
   directions: RecipeStep[];
   tags: RecipeTag[];

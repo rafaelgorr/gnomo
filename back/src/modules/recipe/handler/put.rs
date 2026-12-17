@@ -8,12 +8,10 @@ use validator::Validate;
 use crate::{
     app_error::AppError,
     app_state::AppState,
-    client::aws::AWS_S3_BUCKET_NAME,
     contracts::kitchen::models::{
         RecipeOutput, UpdateRecipeRequest, UpdateRecipeResponse, UploadRecipeResponse,
     },
     modules::recipe::dto::{get::Recipe, update::UpdateRecipeRequestDto},
-    utils::aws::create_aws_config,
 };
 
 pub async fn update_recipe(
@@ -41,6 +39,7 @@ pub async fn update_recipe(
 
     let recipe = RecipeOutput::from(Recipe {
         recipe,
+        image_url: None,
         ingredients,
         directions,
         tags,
@@ -54,17 +53,10 @@ pub async fn upload_recipe_image(
     Path(recipe_id): Path<Uuid>,
     multipart: Multipart,
 ) -> Result<Json<UploadRecipeResponse>, AppError> {
-    let key = state
+    let url = state
         .recipe_service
         .upload_recipe_image(recipe_id, multipart)
         .await?;
 
-    let (_, endpoint_url) = match create_aws_config().await {
-        Ok(config) => config,
-        Err(error) => return Err(AppError::AwsS3Error(error.to_string())),
-    };
-
-    Ok(Json(UploadRecipeResponse {
-        url: format!("{}/{}/{}", endpoint_url, AWS_S3_BUCKET_NAME, key),
-    }))
+    Ok(Json(UploadRecipeResponse { url }))
 }

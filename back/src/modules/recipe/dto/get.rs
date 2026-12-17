@@ -63,6 +63,7 @@ impl From<(DbRecipe, Vec<DbRecipeTag>)> for ListRecipeOutput {
 #[derive(Debug, Serialize)]
 pub struct Recipe {
     pub recipe: DbRecipe,
+    pub image_url: Option<String>,
     pub ingredients: Vec<DbIngredient>,
     pub directions: Vec<DbRecipeStep>,
     pub tags: Vec<DbRecipeTag>,
@@ -76,6 +77,7 @@ impl From<Recipe> for RecipeOutput {
             description: value.recipe.description,
             cook_time: value.recipe.cook_time as i64,
             prep_time: value.recipe.prep_time as i64,
+            image_url: value.image_url,
             created_at: value.recipe.created_at.and_utc(),
             tags: value
                 .tags

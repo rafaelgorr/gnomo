@@ -19,13 +19,17 @@ use tower_http::cors::CorsLayer;
 pub async fn create_app(
     db_pool: &Pool<Postgres>,
     redis_pool: &deadpool_redis::Pool,
-    aws_config: &aws_sdk_s3::Config,
+    (s3_config, endpoint_url): (&aws_sdk_s3::Config, String),
 ) -> Router {
-    let aws_s3_client = Arc::new(AwsS3Client::new(aws_config));
+    let aws_s3_client = Arc::new(AwsS3Client::new(s3_config, &endpoint_url));
 
     let app_state = AppState {
-        recipe_service: modules::recipe::create_recipe_module(db_pool, redis_pool, aws_s3_client),
-        aws_config: Arc::new(aws_config.clone()),
+        recipe_service: modules::recipe::create_recipe_module(
+            db_pool,
+            redis_pool,
+            aws_s3_client.clone(),
+        ),
+        aws_s3_client,
     };
 
     let allowed_origin = "http://localhost:3030"

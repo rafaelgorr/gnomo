@@ -4,7 +4,7 @@ using TypeSpec.Http;
 
 model CreateRecipeInput is OmitProperties<
   Recipe,
-  "id" | "ingredients" | "directions" | "tags" | "created_at"
+  "id" | "image_url" | "ingredients" | "directions" | "tags" | "created_at"
 >;
 model CreateIngredientInput is OmitProperties<Ingredient, "id">;
 model CreateRecipeStepInput is OmitProperties<RecipeStep, "id">;

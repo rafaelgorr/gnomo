@@ -28,7 +28,7 @@ impl RecipeRepository {
         let query = sqlx::query_as!(
             DbRecipe,
             r#"
-              INSERT INTO kitchen.db_recipe (name, description,cook_time, prep_time)
+              INSERT INTO kitchen.db_recipe (name, description, cook_time, prep_time)
               VALUES ($1, $2, $3, $4)
               RETURNING 
                 id, 
@@ -36,6 +36,7 @@ impl RecipeRepository {
                 description,
                 cook_time,
                 prep_time,
+                image_key,
                 created_at as "created_at: chrono::NaiveDateTime",
                 updated_at as "updated_at: chrono::NaiveDateTime",
                 deleted_at as "deleted_at: chrono::NaiveDateTime"

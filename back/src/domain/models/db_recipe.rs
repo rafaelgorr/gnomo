@@ -20,4 +20,5 @@ pub struct DbRecipe {
     pub created_at: NaiveDateTime,
     pub updated_at: Option<NaiveDateTime>,
     pub deleted_at: Option<NaiveDateTime>,
+    pub image_key: Option<String>,
 }

@@ -32,6 +32,7 @@ pub async fn create_recipe(
 
     let recipe = RecipeOutput::from(Recipe {
         recipe,
+        image_url: None,
         ingredients,
         directions,
         tags,

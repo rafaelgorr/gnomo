@@ -44,6 +44,7 @@ impl RecipeRepository {
                 description,
                 cook_time,
                 prep_time,
+                image_key,
                 created_at as "created_at: chrono::NaiveDateTime",
                 updated_at as "updated_at: chrono::NaiveDateTime",
                 deleted_at as "deleted_at: chrono::NaiveDateTime"        
@@ -97,5 +98,25 @@ impl RecipeRepository {
             .await?;
 
         Ok(result)
+    }
+
+    pub async fn update_recipe_image_key(&self, id: Uuid, key: &String) -> Result<(), AppError> {
+        sqlx::query!(
+            r#"
+              UPDATE kitchen.db_recipe
+              SET image_key = $2
+              WHERE id = $1
+            "#,
+            id,
+            key,
+        )
+        .execute(&self.db_pool)
+        .await?;
+
+        match self.delete_cached_recipe_by_id(id.to_string()).await {
+            _ => {}
+        };
+        
+        Ok(())
     }
 }

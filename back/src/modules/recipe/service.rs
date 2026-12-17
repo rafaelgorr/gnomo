@@ -8,7 +8,8 @@ use crate::{
     app_error::AppError,
     client::aws::AwsS3Client,
     models::{
-        db_ingredient::DbIngredient, db_recipe_step::DbRecipeStep, db_recipe_tag::DbRecipeTag,
+        db_ingredient::DbIngredient, db_recipe::DbRecipe, db_recipe_step::DbRecipeStep,
+        db_recipe_tag::DbRecipeTag,
     },
     modules::recipe::repository::RecipeRepository,
 };
@@ -77,11 +78,29 @@ impl RecipeService {
         Ok(recipes)
     }
 
-    pub async fn get_recipe_by_id(&self, id: Uuid) -> Result<GetRecipeRepositoryResult, AppError> {
-        match self.recipe_repository.get_recipe_by_id(id).await {
-            Ok(result) => Ok(result),
-            Err(db_error) => Err(db_error),
-        }
+    pub async fn get_recipe_by_id(
+        &self,
+        id: Uuid,
+    ) -> Result<
+        (
+            DbRecipe,
+            Option<String>,
+            Vec<DbIngredient>,
+            Vec<DbRecipeStep>,
+            Vec<DbRecipeTag>,
+        ),
+        AppError,
+    > {
+        let GetRecipeRepositoryResult(recipe, ingredients, steps, tags) =
+            self.recipe_repository.get_recipe_by_id(id).await?;
+
+        let image_url = if let Some(image_key) = &recipe.image_key {
+            self.aws_s3_client.get_object(&image_key).await?
+        } else {
+            None
+        };
+
+        Ok((recipe, image_url, ingredients, steps, tags))
     }
 
     pub async fn create_recipe(
@@ -150,12 +169,15 @@ impl RecipeService {
         };
 
         let byte_stream = ByteStream::from(body);
-        let key: String = format!("recipes/{}.{}", id, extension);
-        self.aws_s3_client
-            .put_object(key.clone(), byte_stream)
+        let key = AwsS3Client::create_aws_object_key(String::from("recipes"), id, extension);
+
+        self.recipe_repository
+            .update_recipe_image_key(id, &key)
             .await?;
 
-        Ok(key)
+        let url = self.aws_s3_client.put_object(&key, byte_stream).await?;
+
+        Ok(url)
     }
 
     pub async fn delete_recipe(&self, id: Uuid) -> Result<(), AppError> {

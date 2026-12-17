@@ -7,7 +7,7 @@ use axum::Router;
 use back::app::create_app;
 use sqlx::{Pool, Postgres};
 
-use super::{aws::spawn_aws_config, redis::spawn_redis_connection_pool};
+use super::{aws::spawn_aws_s3_config, redis::spawn_redis_connection_pool};
 
 pub struct SpawnAppResult {
     pub app: Router,
@@ -49,11 +49,11 @@ pub async fn spawn_app(pool: &Pool<Postgres>) -> SpawnAppResult {
         Err(error) => panic!("{}", error.to_string()),
     };
 
-    let aws_config = match spawn_aws_config().await {
+    let (s3_config, endpoint_url) = match spawn_aws_s3_config().await {
         Ok(connection) => connection,
         Err(error) => panic!("{}", error.to_string()),
     };
 
-    let app = create_app(&pool, &redis_pool, &aws_config).await;
+    let app = create_app(&pool, &redis_pool, (&s3_config, endpoint_url)).await;
     SpawnAppResult { app, redis_pool }
 }
