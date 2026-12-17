@@ -148,6 +148,7 @@ export interface components {
       prep_time: number
       /** Format: int32 */
       cook_time: number
+      image_url?: string
       ingredients: components['schemas']['Ingredient'][]
       directions: components['schemas']['RecipeStep'][]
       tags: components['schemas']['RecipeTag'][]

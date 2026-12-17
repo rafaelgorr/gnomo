@@ -3,6 +3,7 @@ import { ImageUpIcon, XIcon } from 'lucide-react'
 import { useState } from 'react'
 import { type FileRejection, useDropzone } from 'react-dropzone'
 
+import { Loading } from '@/components/Page/Loading'
 import type { Recipe } from '@/domain'
 import { useAppDispatch } from '@/store/hooks'
 
@@ -16,11 +17,11 @@ export function RecipeImageUpload(props: RecipeImageUploadProps) {
   const { recipe } = props
 
   const dispatch = useAppDispatch()
-  const { actions } = useConnector()
+  const { actions, selectors } = useConnector()
 
-  // const { uploading } = selectors
+  const { uploading } = selectors
 
-  const [src, setSrc] = useState<string | null>(null)
+  const [src, setSrc] = useState<string | null>(recipe.imageUrl)
 
   const handleDrop = (acceptedFiles: File[], rejections: FileRejection[]) => {
     if (rejections.length > 0) {
@@ -52,8 +53,8 @@ export function RecipeImageUpload(props: RecipeImageUploadProps) {
       <div {...getRootProps()} className="w-full h-64 border rounded-lg p-0">
         <Input {...getInputProps()} />
         {src !== null ? (
-          <div className="relative h-full flex justify-center">
-            <img src={src} />
+          <div className="relative h-full flex justify-center items-center">
+            {uploading ? <Loading /> : <img src={src} />}
             <XIcon
               className="absolute top-2 right-2 z-10"
               onClick={(evt) => {

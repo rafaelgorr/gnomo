@@ -54,7 +54,7 @@ export const mapRecipeToDomain = (recipe: components['schemas']['RecipeOutput'])
   ingredients: recipe.ingredients.map(mapIngredientToDomain),
   directions: recipe.directions.map(mapRecipeStepToDomain),
   tags: recipe.tags.map(mapRecipeTagToDomain),
-  imageUrl: null,
+  imageUrl: recipe.image_url ?? null,
 })
 
 export const mapListRecipeToDomain = (

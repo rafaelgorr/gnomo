@@ -38,7 +38,7 @@ export type SearchRecipes = {
 
 export const searchRecipes = async (
   input: SearchRecipes['input'],
-): Promise<GetRecipes['output']> => {
+): Promise<SearchRecipes['output']> => {
   console.log(input.tagIds)
   const { data } = await api.get<SearchRecipesResponse>('/api/kitchen/recipes/search', {
     params: {
