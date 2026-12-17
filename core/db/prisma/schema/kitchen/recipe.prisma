@@ -48,6 +48,8 @@ model DbRecipe {
   prep_time Int
   cook_time Int
 
+  image_key String? @db.VarChar(100)
+
   ingredients DbIngredient[]
   directions  DbStep[]
 
