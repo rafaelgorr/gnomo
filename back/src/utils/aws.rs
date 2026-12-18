@@ -1,5 +1,8 @@
+use std::env;
+
 use aws_config::{BehaviorVersion, Region};
 use aws_sdk_s3::config::{Config, Credentials};
+use dotenvy::dotenv;
 
 pub const AWS_S3_REGION_NAME: &str = "us-east-1";
 
@@ -9,7 +12,8 @@ pub async fn create_aws_s3_config() -> Result<(Config, String), Box<dyn std::err
     let endpoint_url = if cfg!(debug_assertions) {
         String::from("http://localhost:9002")
     } else {
-        String::from("http://localhost:9000")
+        dotenv().ok();
+        env::var("AWS_S3_URL").expect("Retrieve AWS_S3_URL from .env")
     };
 
     let s3_config = Config::builder()

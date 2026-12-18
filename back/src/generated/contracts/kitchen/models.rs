@@ -180,9 +180,9 @@ pub struct UploadRecipeResponse {
     pub url: String,
 }
 
-/// RecipesUploadFileRequestBody
+/// RecipesUploadImageRequestBody
 #[derive(Debug, Clone, Serialize, Deserialize)]
-pub struct RecipesUploadFileRequestBody {
+pub struct RecipesUploadImageRequestBody {
     pub file: serde_json::Value,
 }
 
@@ -196,10 +196,10 @@ pub struct RecipesCreateRequest {
 pub struct RecipesUpdateRequest {
     pub body: UpdateRecipeRequest,
 }
-/// RecipesUploadFileRequest
+/// RecipesUploadImageRequest
 #[derive(Debug, Clone, Serialize)]
-pub struct RecipesUploadFileRequest {
-    pub body: RecipesUploadFileRequestBody,
+pub struct RecipesUploadImageRequest {
+    pub body: RecipesUploadImageRequestBody,
 }
 /// The request has succeeded.
 #[derive(Debug, Clone, Deserialize)]
@@ -233,6 +233,6 @@ pub struct RecipesUpdateResponse200 {
 }
 /// The request has succeeded.
 #[derive(Debug, Clone, Deserialize)]
-pub struct RecipesUploadFileResponse200 {
+pub struct RecipesUploadImageResponse200 {
     pub body: UploadRecipeResponse,
 }

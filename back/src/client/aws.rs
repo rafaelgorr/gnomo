@@ -71,4 +71,20 @@ impl AwsS3Client {
 
         Ok(Some(self.get_object_url(key).await?))
     }
+
+    pub async fn delete_object(&self, key: &String) -> Result<(), AppError> {
+        let delete_object = self
+            .client
+            .delete_object()
+            .bucket(AWS_S3_BUCKET_NAME)
+            .key(key.clone())
+            .send();
+
+        match delete_object.await {
+            Ok(_) => {}
+            Err(error) => return Err(AppError::AwsS3Error(error.to_string())),
+        };
+
+        Ok(())
+    }
 }

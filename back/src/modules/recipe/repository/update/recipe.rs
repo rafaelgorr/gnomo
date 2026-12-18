@@ -100,7 +100,11 @@ impl RecipeRepository {
         Ok(result)
     }
 
-    pub async fn update_recipe_image_key(&self, id: Uuid, key: &String) -> Result<(), AppError> {
+    pub async fn update_recipe_image_key(
+        &self,
+        id: Uuid,
+        key: Option<&String>,
+    ) -> Result<(), AppError> {
         sqlx::query!(
             r#"
               UPDATE kitchen.db_recipe
@@ -116,7 +120,7 @@ impl RecipeRepository {
         match self.delete_cached_recipe_by_id(id.to_string()).await {
             _ => {}
         };
-        
+
         Ok(())
     }
 }

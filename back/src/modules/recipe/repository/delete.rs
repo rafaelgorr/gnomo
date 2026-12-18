@@ -77,4 +77,19 @@ impl RecipeRepository {
 
         Ok(())
     }
+
+    pub async fn get_recipe_image_key(&self, id: Uuid) -> Result<Option<String>, AppError> {
+        let image_key: Option<String> = sqlx::query_scalar!(
+            r#"
+              SELECT R.image_key 
+              FROM kitchen.db_recipe R
+              WHERE R.id = $1                  
+            "#,
+            id
+        )
+        .fetch_one(&self.db_pool)
+        .await?;
+
+        Ok(image_key)
+    }
 }

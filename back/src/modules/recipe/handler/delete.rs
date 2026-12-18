@@ -14,3 +14,12 @@ pub async fn delete_recipe(
 
     Ok(Json(()))
 }
+
+pub async fn delete_recipe_image(
+    State(state): State<AppState>,
+    Path(recipe_id): Path<Uuid>,
+) -> Result<Json<()>, AppError> {
+    state.recipe_service.delete_recipe_image(recipe_id).await?;
+
+    Ok(Json(()))
+}

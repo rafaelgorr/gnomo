@@ -156,9 +156,9 @@ impl RecipeService {
             .map(|ext| ext.to_lowercase())
             .unwrap_or(String::new());
 
-        if !vec!["png", "jpg", "jpge"].contains(&extension.as_str()) {
+        if !vec!["png", "jpg", "jpeg"].contains(&extension.as_str()) {
             return Err(AppError::ValidationError(format!(
-                "Invalid file extensions, expected: png, jpg, jpge, received: {}",
+                "Invalid file extensions, expected: png, jpg, jpeg, received: {}",
                 extension
             )));
         }
@@ -172,7 +172,7 @@ impl RecipeService {
         let key = AwsS3Client::create_aws_object_key(String::from("recipes"), id, extension);
 
         self.recipe_repository
-            .update_recipe_image_key(id, &key)
+            .update_recipe_image_key(id, Some(&key))
             .await?;
 
         let url = self.aws_s3_client.put_object(&key, byte_stream).await?;
@@ -182,6 +182,19 @@ impl RecipeService {
 
     pub async fn delete_recipe(&self, id: Uuid) -> Result<(), AppError> {
         self.recipe_repository.delete_recipe(id).await
+    }
+
+    pub async fn delete_recipe_image(&self, id: Uuid) -> Result<(), AppError> {
+        let image_key_option = self.recipe_repository.get_recipe_image_key(id).await?;
+
+        if let Some(image_key) = image_key_option {
+            self.aws_s3_client.delete_object(&image_key).await?;
+            self.recipe_repository
+                .update_recipe_image_key(id, None)
+                .await?;
+        }
+
+        Ok(())
     }
 
     pub async fn get_recipe_tags(&self) -> Result<Vec<DbRecipeTag>, AppError> {
