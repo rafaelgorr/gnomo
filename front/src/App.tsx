@@ -5,7 +5,7 @@ import { Provider } from 'react-redux'
 import { routeTree } from './routeTree.gen'
 import { store } from './store'
 
-const router = createRouter({ routeTree })
+const router = createRouter({ routeTree, scrollRestoration: true })
 
 declare module '@tanstack/react-router' {
   interface Register {
