@@ -136,23 +136,37 @@ export const getRecipeTags = async (): Promise<GetRecipeTags['output']> => {
 }
 
 export type UploadRecipeImageResponse =
-  paths['/api/kitchen/recipes/{id}/upload_image']['post']['responses']['200']['content']['application/json']
+  paths['/api/kitchen/recipes/{id}/image']['post']['responses']['200']['content']['application/json']
 
-export type UploadRecipeImage = {
+export type UpdateRecipeImage = {
   input: { id: string; file: File }
   output: { url: string }
 }
 
-export const uploadRecipeImage = async (
-  input: UploadRecipeImage['input'],
-): Promise<UploadRecipeImage['output']> => {
+export const updateRecipeImage = async (
+  input: UpdateRecipeImage['input'],
+): Promise<UpdateRecipeImage['output']> => {
   const formData = new FormData()
   formData.append('file', input.file)
 
   const { data } = await api.post<UploadRecipeImageResponse>(
-    `/api/kitchen/recipes/${input.id}/upload_image`,
+    `/api/kitchen/recipes/${input.id}/image`,
     formData,
   )
 
   return { url: data.url }
+}
+
+export type DeleteRecipeImageResponse =
+  paths['/api/kitchen/recipes/{id}/image']['delete']['responses']['204']['content']
+
+export type DeleteRecipeImage = {
+  input: { id: string }
+  output: void
+}
+
+export const deleteRecipeImage = async (
+  input: DeleteRecipeImage['input'],
+): Promise<DeleteRecipeImage['output']> => {
+  await api.delete<UploadRecipeImageResponse>(`/api/kitchen/recipes/${input.id}/image`)
 }

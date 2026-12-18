@@ -62,11 +62,23 @@ export const kitchenActions = {
       }
     },
   ),
-  uploadRecipeImage: createAsyncThunk(
-    `${prefix}/uploadRecipeImage`,
-    async (params: kitchenApi.UploadRecipeImage['input'], thunkApi) => {
+  updateRecipeImage: createAsyncThunk(
+    `${prefix}/updateRecipeImage`,
+    async (params: kitchenApi.UpdateRecipeImage['input'], thunkApi) => {
       try {
-        const result = await kitchenApi.uploadRecipeImage(params)
+        const result = await kitchenApi.updateRecipeImage(params)
+
+        return result
+      } catch (e) {
+        return thunkApi.rejectWithValue(e)
+      }
+    },
+  ),
+  deleteRecipeImage: createAsyncThunk(
+    `${prefix}/deleteRecipeImage`,
+    async (params: kitchenApi.DeleteRecipeImage['input'], thunkApi) => {
+      try {
+        const result = await kitchenApi.deleteRecipeImage(params)
 
         return result
       } catch (e) {

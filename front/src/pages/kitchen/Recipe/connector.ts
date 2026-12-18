@@ -6,13 +6,13 @@ import { actions as recipeUiActions } from '@/store/ui/recipe'
 export const useConnector = (recipeId: string) => {
   const selectors = {
     fetching: useAppSelector(featureSelectors.isFeatureFetching('getRecipe')),
-    uploading: useAppSelector(featureSelectors.isFeatureFetching('uploadRecipeImage')),
+    uploading: useAppSelector(featureSelectors.isFeatureFetching('updateRecipeImage')),
     recipe: useAppSelector((state) => entitiesSelectors.getRecipe(state, recipeId)),
   }
 
   const actions = {
     getRecipe: kitchenActions.getRecipe,
-    uploadRecipeImage: kitchenActions.uploadRecipeImage,
+    uploadRecipeImage: kitchenActions.updateRecipeImage,
     setFormState: recipeUiActions.setFormState,
   }
 

@@ -68,7 +68,7 @@ export interface paths {
     patch?: never
     trace?: never
   }
-  '/api/kitchen/recipes/{id}/upload_image': {
+  '/api/kitchen/recipes/{id}/image': {
     parameters: {
       query?: never
       header?: never
@@ -77,8 +77,8 @@ export interface paths {
     }
     get?: never
     put?: never
-    post: operations['Recipes_upload_file']
-    delete?: never
+    post: operations['Recipes_upload_image']
+    delete: operations['Recipes_delete_image']
     options?: never
     head?: never
     patch?: never
@@ -372,7 +372,7 @@ export interface operations {
       }
     }
   }
-  Recipes_upload_file: {
+  Recipes_upload_image: {
     parameters: {
       query?: never
       header?: never
@@ -397,6 +397,26 @@ export interface operations {
         content: {
           'application/json': components['schemas']['UploadRecipeResponse']
         }
+      }
+    }
+  }
+  Recipes_delete_image: {
+    parameters: {
+      query?: never
+      header?: never
+      path: {
+        id: string
+      }
+      cookie?: never
+    }
+    requestBody?: never
+    responses: {
+      /** @description There is no content to send for this request, but the headers may be useful. */
+      204: {
+        headers: {
+          [name: string]: unknown
+        }
+        content?: never
       }
     }
   }

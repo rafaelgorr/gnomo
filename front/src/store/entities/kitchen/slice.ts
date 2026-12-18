@@ -42,7 +42,7 @@ const slice = createSlice({
       .addCase(kitchenActions.updateRecipe.fulfilled, (state, action) => {
         adapter.upsertOne(state.recipes, action.payload)
       })
-      .addCase(kitchenActions.uploadRecipeImage.fulfilled, (state, action) => {
+      .addCase(kitchenActions.updateRecipeImage.fulfilled, (state, action) => {
         adapter.updateOne(state.recipes, {
           id: action.meta.arg.id,
           changes: { imageUrl: action.payload.url },
