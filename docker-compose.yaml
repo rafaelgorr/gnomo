@@ -93,6 +93,7 @@ services:
   rustfs:
     image: rustfs/rustfs:latest
     container_name: gnomo-rustfs
+    restart: unless-stopped
     depends_on:
       rustfs_perms:
         condition: service_completed_successfully
@@ -118,7 +119,7 @@ services:
     image: gnomo-back
     container_name: gnomo-back
     env_file:
-      - tooling/docker/back/.env.docker
+      - tooling/docker/back/.env
     depends_on:
       db:
         condition: service_healthy
@@ -141,7 +142,7 @@ services:
     image: gnomo-front
     container_name: gnomo-front
     env_file:
-      - tooling/docker/front/.env.docker
+      - tooling/docker/front/.env
     ports:
       - "1809:1809"
     restart: unless-stopped
@@ -173,6 +174,7 @@ services:
   local_rustfs:
     image: rustfs/rustfs:latest
     container_name: gnomo-local-rustfs
+    restart: unless-stopped
     depends_on:
       rustfs_perms:
         condition: service_completed_successfully
@@ -219,6 +221,7 @@ services:
   test_rustfs:
     image: rustfs/rustfs:latest
     container_name: gnomo-test-rustfs
+    restart: unless-stopped
     depends_on:
       rustfs_perms:
         condition: service_completed_successfully

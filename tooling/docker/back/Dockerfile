@@ -20,8 +20,8 @@ COPY shared/contracts/generate-back-types.sh ./shared/contracts/generate-back-ty
 
 COPY . .
 
-COPY tooling/docker/back/.env.docker ./back/.env
-COPY tooling/docker/back/.env.docker ./core/.env
+COPY tooling/docker/back/.env ./back/.env
+COPY tooling/docker/front/.env ./core/.env
 
 RUN pnpm install --frozen-lockfile
 

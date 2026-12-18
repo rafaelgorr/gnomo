@@ -18,7 +18,7 @@ COPY . .
 
 RUN make build-front
 
-COPY tooling/docker/front/.env.docker ./front/.env
+COPY tooling/docker/front/.env ./front/.env
 
 FROM nginx:alpine
 

@@ -32,14 +32,18 @@ interface Recipes {
   create(@body request: CreateRecipeRequest): CreateRecipeResponse;
 
   @post
-  @route("/{id}/upload_image")
-  upload_file(
+  @route("/{id}/image")
+  upload_image(
     @header contentType: "multipart/form-data",
     @path id: string,
     @multipartBody body: {
       file: HttpPart<ImageFile>;
     },
   ): UploadRecipeResponse;
+
+  @delete
+  @route("/{id}/image")
+  delete_image(@path id: string): void;
 
   @put
   @route("/{id}")
