@@ -1,14 +1,15 @@
-import { Field, Input, toast } from '@gnomo/uikit'
-import { ImageUpIcon, XIcon } from 'lucide-react'
+import { cn, Field, Input, Skeleton, toast } from '@gnomo/uikit'
+import { ImageUpIcon } from 'lucide-react'
 import React, { useState } from 'react'
 import { type FileRejection, useDropzone } from 'react-dropzone'
+import { match, P } from 'ts-pattern'
 
-import { Loading } from '@/components/Page/Loading'
 import type { Recipe } from '@/domain'
 import { useAppDispatch } from '@/store/hooks'
 import { compressImage } from '@/utils/browserImageCompression'
 
 import { useConnector } from './connector'
+import { RecipeImage } from './RecipeImage'
 
 type RecipeImageUploadProps = {
   recipe: Recipe
@@ -68,21 +69,30 @@ export function RecipeImageUpload(props: RecipeImageUploadProps) {
       .then(() => setSrc(null))
   }
 
+  console.log(src)
+
   return (
     <Field>
-      <div {...getRootProps()} className="w-full h-64 border rounded-lg p-0 overflow-hidden">
-        <Input {...getInputProps()} />
-        {src !== null ? (
-          <div className="relative h-full flex justify-center items-center">
-            {loading ? <Loading /> : <img src={src} className="h-full w-auto" />}
-            <XIcon className="absolute top-2 right-2 z-10" onClick={handleDelete} />
-          </div>
-        ) : (
-          <div className="size-full relative flex flex-col gap-4 justify-center items-center">
-            <ImageUpIcon className="size-24" />
-            <p className="text-xl font-bold">Carregar foto da receita</p>
-          </div>
-        )}
+      <div className="w-full flex justify-center">
+        <div
+          {...getRootProps()}
+          className={cn(
+            'flex justify-center items-center h-64 border rounded-lg p-0 overflow-hidden w-full',
+            src !== null && !loading ? 'w-fit' : 'w-full',
+          )}
+        >
+          <Input {...getInputProps()} />
+          {match({ src, loading })
+            .with({ loading: true }, () => <Skeleton className="size-full" />)
+            .with({ src: P.string }, ({ src }) => <RecipeImage src={src} onDelete={handleDelete} />)
+            .with({ src: null }, () => (
+              <div className="size-full relative flex flex-col gap-4 justify-center items-center">
+                <ImageUpIcon className="size-24" />
+                <p className="text-xl font-bold">Carregar foto da receita</p>
+              </div>
+            ))
+            .otherwise(() => null)}
+        </div>
       </div>
     </Field>
   )
