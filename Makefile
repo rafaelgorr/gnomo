@@ -75,7 +75,7 @@ generate-models:
 .PHONY: run-back
 run-back: build-core generate-back-contracts
 	cd back && \
-	cargo run
+	cargo watch -w src --no-gitignore -w .env -x check -x run
 
 .PHONY: build-back
 build-back: build-core
