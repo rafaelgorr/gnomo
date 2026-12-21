@@ -1,10 +1,7 @@
-use axum::{
-    body::Body,
-    http::{self, Request, StatusCode},
-};
+use axum::http::StatusCode;
+use axum_test::TestServer;
 use back::modules::recipe::dto::dtos::RecipeDto;
 use sqlx::{Pool, Postgres};
-use tower::ServiceExt;
 
 use crate::{
     builders::{recipe::RecipeBuilder, traits::TestBuilder},
@@ -13,7 +10,9 @@ use crate::{
 
 #[sqlx::test]
 async fn delete_recipe(pool: Pool<Postgres>) -> TestResult {
-    let SpawnAppResult { app, redis_pool } = spawn_app(&pool).await;
+    let SpawnAppResult {
+        app, redis_pool, ..
+    } = spawn_app(&pool).await;
 
     let ingredient_description_1 =
         "8 ounces frozen chopped spinach, thawed, or 1 pound ground beef".to_string();
@@ -36,25 +35,18 @@ async fn delete_recipe(pool: Pool<Postgres>) -> TestResult {
     .build(&pool, &redis_pool)
     .await?;
 
-    let request = Request::builder()
-        .method(http::Method::DELETE)
-        .uri(format!("/api/kitchen/recipes/{}", recipe.id))
-        .body(Body::empty())
-        .unwrap();
+    let server = TestServer::new(app.clone());
+    let response = server
+        .delete(format!("/api/kitchen/recipes/{}", recipe.id).as_str())
+        .await;
 
-    let response = app.clone().oneshot(request).await.unwrap();
+    assert_eq!(response.status_code(), StatusCode::OK);
 
-    assert_eq!(response.status(), StatusCode::OK);
+    let response = server
+        .get(format!("/api/kitchen/recipes/{}", recipe.id).as_str())
+        .await;
 
-    let request = Request::builder()
-        .method(http::Method::GET)
-        .uri(format!("/api/kitchen/recipes/{}", recipe.id))
-        .body(Body::empty())
-        .unwrap();
-
-    let response = app.clone().oneshot(request).await.unwrap();
-
-    assert_eq!(response.status(), StatusCode::NOT_FOUND);
+    assert_eq!(response.status_code(), StatusCode::NOT_FOUND);
 
     Ok(())
 }

@@ -1,13 +1,11 @@
-use axum::{
-    body::Body,
-    http::{self, Request, StatusCode},
-};
+use axum::http::StatusCode;
+use axum_test::TestServer;
 use back::contracts::kitchen::models::{
     CreateIngredientInput, CreateRecipeInput, CreateRecipeRequest, CreateRecipeResponse,
     CreateRecipeStepInput, RecipeTagCode,
 };
+use serde_json::json;
 use sqlx::{Pool, Postgres};
-use tower::ServiceExt;
 
 use crate::{
     builders::{recipe::RecipeRequestBuilder, traits::TestBuilder},
@@ -16,7 +14,9 @@ use crate::{
 
 #[sqlx::test]
 async fn create_recipe(pool: Pool<Postgres>) -> TestResult {
-    let SpawnAppResult { app, redis_pool } = spawn_app(&pool).await;
+    let SpawnAppResult {
+        app, redis_pool, ..
+    } = spawn_app(&pool).await;
 
     let recipe_name = "New recipe".to_string();
     let recipe_description = "New recipe description".to_string();
@@ -56,24 +56,17 @@ async fn create_recipe(pool: Pool<Postgres>) -> TestResult {
     .await
     .unwrap();
 
-    let body = serde_json::to_vec(&payload).unwrap();
+    let server = TestServer::new(app.clone());
 
-    let request = Request::builder()
-        .method(http::Method::POST)
-        .uri("/api/kitchen/recipes")
-        .header(http::header::CONTENT_TYPE, "application/json")
-        .body(Body::from(body))
-        .unwrap();
+    let response = server
+        .post("/api/kitchen/recipes")
+        .json(&json!(payload))
+        .await;
 
-    let response = app.oneshot(request).await.unwrap();
+    assert_eq!(response.status_code(), StatusCode::OK);
 
-    assert_eq!(response.status(), StatusCode::OK);
+    let CreateRecipeResponse { recipe } = response.json();
 
-    let body_bytes = axum::body::to_bytes(response.into_body(), usize::MAX)
-        .await
-        .unwrap();
-
-    let CreateRecipeResponse { recipe } = serde_json::from_slice(&body_bytes).unwrap();
     assert_eq!(recipe.name, recipe_name);
     assert_eq!(recipe.description, Some(recipe_description));
 

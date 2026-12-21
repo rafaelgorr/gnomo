@@ -1,10 +1,7 @@
-use axum::{
-    body::Body,
-    http::{self, Request, StatusCode},
-};
+use axum::http::StatusCode;
+use axum_test::TestServer;
 use back::contracts::kitchen::models::{GetRecipeTagsResponse, RecipeTagCode};
 use sqlx::{Pool, Postgres};
-use tower::ServiceExt;
 
 use crate::common::spawn_app::{SpawnAppResult, TestResult, spawn_app};
 
@@ -12,21 +9,12 @@ use crate::common::spawn_app::{SpawnAppResult, TestResult, spawn_app};
 async fn get_recipe_tags(pool: Pool<Postgres>) -> TestResult {
     let SpawnAppResult { app, .. } = spawn_app(&pool).await;
 
-    let request = Request::builder()
-        .method(http::Method::GET)
-        .uri("/api/kitchen/recipes/tags")
-        .body(Body::empty())
-        .unwrap();
+    let server = TestServer::new(app.clone());
+    let response = server.get("/api/kitchen/recipes/tags").await;
 
-    let response = app.oneshot(request).await.unwrap();
+    assert_eq!(response.status_code(), StatusCode::OK);
 
-    assert_eq!(response.status(), StatusCode::OK);
-
-    let body_bytes = axum::body::to_bytes(response.into_body(), usize::MAX)
-        .await
-        .unwrap();
-
-    let response: GetRecipeTagsResponse = serde_json::from_slice(&body_bytes).unwrap();
+    let response: GetRecipeTagsResponse = response.json();
 
     assert!(response.tags.iter().all(|tag| {
         match tag.code {

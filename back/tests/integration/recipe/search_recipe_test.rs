@@ -1,13 +1,10 @@
-use axum::{
-    body::Body,
-    http::{self, Request, StatusCode},
-};
+use axum::http::StatusCode;
+use axum_test::TestServer;
 use back::{
     contracts::kitchen::models::{RecipeTagCode, SearchRecipesResponse},
     modules::recipe::dto::dtos::RecipeDto,
 };
 use sqlx::{Pool, Postgres};
-use tower::ServiceExt;
 
 use crate::{
     builders::{
@@ -19,7 +16,9 @@ use crate::{
 
 #[sqlx::test]
 async fn search_recipes_by_name(pool: Pool<Postgres>) -> TestResult {
-    let SpawnAppResult { app, redis_pool } = spawn_app(&pool).await;
+    let SpawnAppResult {
+        app, redis_pool, ..
+    } = spawn_app(&pool).await;
 
     RecipeBuilder::new(&RecipeDto {
         name: String::from("Recipe 1"),
@@ -53,21 +52,12 @@ async fn search_recipes_by_name(pool: Pool<Postgres>) -> TestResult {
     .build(&pool, &redis_pool)
     .await?;
 
-    let request = Request::builder()
-        .method(http::Method::GET)
-        .uri("/api/kitchen/recipes/search?matcher=icke")
-        .body(Body::empty())
-        .unwrap();
+    let server = TestServer::new(app.clone());
+    let response = server.get("/api/kitchen/recipes/search?matcher=icke").await;
 
-    let response = app.oneshot(request).await.unwrap();
+    assert_eq!(response.status_code(), StatusCode::OK);
 
-    assert_eq!(response.status(), StatusCode::OK);
-
-    let body_bytes = axum::body::to_bytes(response.into_body(), usize::MAX)
-        .await
-        .unwrap();
-
-    let response: SearchRecipesResponse = serde_json::from_slice(&body_bytes).unwrap();
+    let response: SearchRecipesResponse = response.json();
 
     assert!(response.recipes.len() == 1);
 
@@ -95,7 +85,9 @@ async fn search_recipes_by_name(pool: Pool<Postgres>) -> TestResult {
 
 #[sqlx::test]
 async fn search_recipes_by_description(pool: Pool<Postgres>) -> TestResult {
-    let SpawnAppResult { app, redis_pool } = spawn_app(&pool).await;
+    let SpawnAppResult {
+        app, redis_pool, ..
+    } = spawn_app(&pool).await;
 
     RecipeBuilder::new(&RecipeDto {
         name: String::from("Recipe 1"),
@@ -134,21 +126,12 @@ async fn search_recipes_by_description(pool: Pool<Postgres>) -> TestResult {
     .build(&pool, &redis_pool)
     .await?;
 
-    let request = Request::builder()
-        .method(http::Method::GET)
-        .uri("/api/kitchen/recipes/search?matcher=scri")
-        .body(Body::empty())
-        .unwrap();
+    let server = TestServer::new(app.clone());
+    let response = server.get("/api/kitchen/recipes/search?matcher=scri").await;
 
-    let response = app.oneshot(request).await.unwrap();
+    assert_eq!(response.status_code(), StatusCode::OK);
 
-    assert_eq!(response.status(), StatusCode::OK);
-
-    let body_bytes = axum::body::to_bytes(response.into_body(), usize::MAX)
-        .await
-        .unwrap();
-
-    let response: SearchRecipesResponse = serde_json::from_slice(&body_bytes).unwrap();
+    let response: SearchRecipesResponse = response.json();
 
     assert_eq!(response.recipes.len(), 2);
 
@@ -203,7 +186,9 @@ async fn search_recipes_by_description(pool: Pool<Postgres>) -> TestResult {
 
 #[sqlx::test]
 async fn search_recipes_by_tag_ids(pool: Pool<Postgres>) -> TestResult {
-    let SpawnAppResult { app, redis_pool } = spawn_app(&pool).await;
+    let SpawnAppResult {
+        app, redis_pool, ..
+    } = spawn_app(&pool).await;
 
     RecipeBuilder::new(&RecipeDto {
         name: String::from("Recipe 1"),
@@ -247,21 +232,12 @@ async fn search_recipes_by_tag_ids(pool: Pool<Postgres>) -> TestResult {
         .build(&pool, &redis_pool)
         .await?;
 
-    let request = Request::builder()
-        .method(http::Method::GET)
-        .uri(query)
-        .body(Body::empty())
-        .unwrap();
+    let server = TestServer::new(app.clone());
+    let response = server.get(query.as_str()).await;
 
-    let response = app.oneshot(request).await.unwrap();
+    assert_eq!(response.status_code(), StatusCode::OK);
 
-    assert_eq!(response.status(), StatusCode::OK);
-
-    let body_bytes = axum::body::to_bytes(response.into_body(), usize::MAX)
-        .await
-        .unwrap();
-
-    let response: SearchRecipesResponse = serde_json::from_slice(&body_bytes).unwrap();
+    let response: SearchRecipesResponse = response.json();
 
     assert_eq!(response.recipes.len(), 1);
 
@@ -293,7 +269,9 @@ async fn search_recipes_by_tag_ids(pool: Pool<Postgres>) -> TestResult {
 
 #[sqlx::test]
 async fn search_recipes_by_name_and_tag_ids(pool: Pool<Postgres>) -> TestResult {
-    let SpawnAppResult { app, redis_pool } = spawn_app(&pool).await;
+    let SpawnAppResult {
+        app, redis_pool, ..
+    } = spawn_app(&pool).await;
 
     RecipeBuilder::new(&RecipeDto {
         name: String::from("Recipe 1"),
@@ -339,21 +317,12 @@ async fn search_recipes_by_name_and_tag_ids(pool: Pool<Postgres>) -> TestResult 
         .build(&pool, &redis_pool)
         .await?;
 
-    let request = Request::builder()
-        .method(http::Method::GET)
-        .uri(query)
-        .body(Body::empty())
-        .unwrap();
+    let server = TestServer::new(app.clone());
+    let response = server.get(query.as_str()).await;
 
-    let response = app.oneshot(request).await.unwrap();
+    assert_eq!(response.status_code(), StatusCode::OK);
 
-    assert_eq!(response.status(), StatusCode::OK);
-
-    let body_bytes = axum::body::to_bytes(response.into_body(), usize::MAX)
-        .await
-        .unwrap();
-
-    let response: SearchRecipesResponse = serde_json::from_slice(&body_bytes).unwrap();
+    let response: SearchRecipesResponse = response.json();
 
     assert_eq!(response.recipes.len(), 1);
 

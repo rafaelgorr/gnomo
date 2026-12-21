@@ -1,16 +1,13 @@
 use std::collections::HashSet;
 
-use axum::{
-    body::Body,
-    http::{self, Request, StatusCode},
-};
+use axum::http::StatusCode;
+use axum_test::TestServer;
 use back::{
     contracts::kitchen::models::{GetRecipeResponse, GetRecipesResponse, RecipeTagCode},
     modules::recipe::{dto::dtos::RecipeDto, repository::get::types::GetRecipeRepositoryResult},
 };
 use redis::AsyncCommands;
 use sqlx::{Pool, Postgres};
-use tower::ServiceExt;
 
 use crate::{
     builders::{recipe::RecipeBuilder, traits::TestBuilder},
@@ -19,7 +16,9 @@ use crate::{
 
 #[sqlx::test]
 async fn get_recipes(pool: Pool<Postgres>) -> TestResult {
-    let SpawnAppResult { app, redis_pool } = spawn_app(&pool).await;
+    let SpawnAppResult {
+        app, redis_pool, ..
+    } = spawn_app(&pool).await;
 
     let ingredient_description_1 =
         "8 ounces frozen chopped spinach, thawed, or 1 pound ground beef".to_string();
@@ -47,21 +46,13 @@ async fn get_recipes(pool: Pool<Postgres>) -> TestResult {
     .build(&pool, &redis_pool)
     .await?;
 
-    let request = Request::builder()
-        .method(http::Method::GET)
-        .uri("/api/kitchen/recipes")
-        .body(Body::empty())
-        .unwrap();
+    let server = TestServer::new(app.clone());
+    let response = server.get("/api/kitchen/recipes").await;
 
-    let response = app.oneshot(request).await.unwrap();
+    assert_eq!(response.status_code(), StatusCode::OK);
 
-    assert_eq!(response.status(), StatusCode::OK);
+    let response: GetRecipesResponse = response.json();
 
-    let body_bytes: axum::body::Bytes = axum::body::to_bytes(response.into_body(), usize::MAX)
-        .await
-        .unwrap();
-
-    let response: GetRecipesResponse = serde_json::from_slice(&body_bytes).unwrap();
     assert_eq!(response.recipes.len(), 1);
     let recipe = response.recipes.first().unwrap();
     assert_eq!(recipe.id, recipe.id.to_string());
@@ -92,7 +83,9 @@ async fn get_recipes(pool: Pool<Postgres>) -> TestResult {
 
 #[sqlx::test]
 async fn get_recipe(pool: Pool<Postgres>) -> TestResult {
-    let SpawnAppResult { app, redis_pool } = spawn_app(&pool).await;
+    let SpawnAppResult {
+        app, redis_pool, ..
+    } = spawn_app(&pool).await;
 
     let ingredient_description_1 =
         "8 ounces frozen chopped spinach, thawed, or 1 pound ground beef".to_string();
@@ -115,21 +108,14 @@ async fn get_recipe(pool: Pool<Postgres>) -> TestResult {
     .build(&pool, &redis_pool)
     .await?;
 
-    let request = Request::builder()
-        .method(http::Method::GET)
-        .uri(format!("/api/kitchen/recipes/{}", recipe.id))
-        .body(Body::empty())
-        .unwrap();
+    let server = TestServer::new(app.clone());
+    let response = server
+        .get(format!("/api/kitchen/recipes/{}", recipe.id).as_str())
+        .await;
 
-    let response = app.oneshot(request).await.unwrap();
+    assert_eq!(response.status_code(), StatusCode::OK);
 
-    assert_eq!(response.status(), StatusCode::OK);
-
-    let body_bytes = axum::body::to_bytes(response.into_body(), usize::MAX)
-        .await
-        .unwrap();
-
-    let response: GetRecipeResponse = serde_json::from_slice(&body_bytes).unwrap();
+    let response: GetRecipeResponse = response.json();
 
     assert_eq!(response.recipe.id, recipe.id.to_string());
     assert_eq!(response.recipe.name, recipe.name);
