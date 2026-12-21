@@ -23,7 +23,7 @@ pub fn router() -> Router<AppState> {
         .route("/kitchen/recipes/search", get(search_recipes))
         .route("/kitchen/recipes/{id}", put(update_recipe))
         .route("/kitchen/recipes", post(create_recipe))
-        .route("/kitchen/recipes/{id}/image", post(upload_recipe_image))
+        .route("/kitchen/recipes/{id}/image", put(upload_recipe_image))
         .route("/kitchen/recipes/{id}/image", delete(delete_recipe_image))
         .route("/kitchen/recipes/{id}", delete(delete_recipe))
         .layer(DefaultBodyLimit::max(MAX_FILE_SIZE));

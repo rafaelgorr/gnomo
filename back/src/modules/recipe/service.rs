@@ -95,7 +95,13 @@ impl RecipeService {
             self.recipe_repository.get_recipe_by_id(id).await?;
 
         let image_url = if let Some(image_key) = &recipe.image_key {
-            self.aws_s3_client.get_object(&image_key).await?
+            match self.aws_s3_client.get_object(&image_key).await? {
+                Some(_) => {
+                    let url = self.aws_s3_client.get_object_url(image_key).await?;
+                    Some(url)
+                }
+                None => None,
+            }
         } else {
             None
         };

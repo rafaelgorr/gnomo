@@ -144,6 +144,12 @@ pub struct UpdateIngredientInput {
     pub description: String,
 }
 
+/// UpdateRecipeImageResponse
+#[derive(Debug, Clone, Serialize, Deserialize)]
+pub struct UpdateRecipeImageResponse {
+    pub url: String,
+}
+
 /// The template for omitting properties.
 #[derive(Debug, Clone, Serialize, Deserialize)]
 pub struct UpdateRecipeInput {
@@ -172,12 +178,6 @@ pub struct UpdateRecipeResponse {
 #[derive(Debug, Clone, Serialize, Deserialize)]
 pub struct UpdateRecipeStepInput {
     pub instruction: String,
-}
-
-/// UploadRecipeResponse
-#[derive(Debug, Clone, Serialize, Deserialize)]
-pub struct UploadRecipeResponse {
-    pub url: String,
 }
 
 /// RecipesUploadImageRequestBody
@@ -234,5 +234,5 @@ pub struct RecipesUpdateResponse200 {
 /// The request has succeeded.
 #[derive(Debug, Clone, Deserialize)]
 pub struct RecipesUploadImageResponse200 {
-    pub body: UploadRecipeResponse,
+    pub body: UpdateRecipeImageResponse,
 }

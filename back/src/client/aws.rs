@@ -1,4 +1,8 @@
-use aws_sdk_s3::{Client, Config, operation::get_object::GetObjectError, primitives::ByteStream};
+use aws_sdk_s3::{
+    Client, Config,
+    operation::get_object::{GetObjectError, GetObjectOutput},
+    primitives::ByteStream,
+};
 use uuid::Uuid;
 
 use crate::app_error::AppError;
@@ -53,7 +57,7 @@ impl AwsS3Client {
         Ok(self.get_object_url(key).await?)
     }
 
-    pub async fn get_object(&self, key: &String) -> Result<Option<String>, AppError> {
+    pub async fn get_object(&self, key: &String) -> Result<Option<GetObjectOutput>, AppError> {
         let get_object = self
             .client
             .get_object()
@@ -61,15 +65,15 @@ impl AwsS3Client {
             .key(key.clone())
             .send();
 
-        match get_object.await {
-            Ok(_) => {}
+        let object = match get_object.await {
+            Ok(object) => object,
             Err(error) => match error.into_service_error() {
                 GetObjectError::NoSuchKey(_) => return Ok(None),
                 error => return Err(AppError::AwsS3Error(error.to_string())),
             },
         };
 
-        Ok(Some(self.get_object_url(key).await?))
+        Ok(Some(object))
     }
 
     pub async fn delete_object(&self, key: &String) -> Result<(), AppError> {
