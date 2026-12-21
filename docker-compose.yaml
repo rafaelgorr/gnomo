@@ -38,7 +38,6 @@ services:
       - gnome_rustfs_logs:/fix/prod_logs
       - gnome_local_rustfs_data:/fix/local_data
       - gnome_local_rustfs_logs:/fix/local_logs
-      - gnome_test_rustfs_data:/fix/test_data
       - gnome_test_rustfs_logs:/fix/test_logs
     command: chown -R 10001:10001 /fix
 
@@ -228,8 +227,9 @@ services:
     ports:
       - "9004:9000"
       - "9005:9001"
+    tmpfs:
+      - /data:uid=10001,gid=10001
     volumes:
-      - gnome_test_rustfs_data:/data
       - gnome_test_rustfs_logs:/logs
     environment:
       RUSTFS_VOLUMES: "/data"
@@ -249,7 +249,6 @@ volumes:
   gnome_rustfs_logs:
   gnome_local_rustfs_data:
   gnome_local_rustfs_logs:
-  gnome_test_rustfs_data:
   gnome_test_rustfs_logs:
   gnome_local_redis_data:
     driver: local

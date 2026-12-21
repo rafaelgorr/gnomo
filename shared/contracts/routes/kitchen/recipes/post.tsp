@@ -20,6 +20,6 @@ model CreateRecipeResponse {
   recipe: RecipeOutput;
 }
 
-model UploadRecipeResponse {
+model UpdateRecipeImageResponse {
   url: string;
 }

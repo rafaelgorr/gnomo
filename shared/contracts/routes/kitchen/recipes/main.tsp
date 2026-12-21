@@ -39,7 +39,7 @@ interface Recipes {
     @multipartBody body: {
       file: HttpPart<ImageFile>;
     },
-  ): UploadRecipeResponse;
+  ): UpdateRecipeImageResponse;
 
   @delete
   @route("/{id}/image")

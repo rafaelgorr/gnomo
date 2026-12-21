@@ -200,3 +200,7 @@
     @apply bg-background text-foreground;
   }
 }
+
+@utility elevate {
+  @apply shadow-[0px_2px_2px_0px] shadow-primary dark:shadow-primary-foreground;
+}
