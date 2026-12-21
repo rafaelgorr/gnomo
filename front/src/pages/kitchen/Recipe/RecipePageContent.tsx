@@ -65,7 +65,7 @@ export function RecipePageContent(props: RecipePageContentProps) {
               Ingredientes
             </CardTitle>
             <Button
-              className="shadow-[0px_2px_2px_0px] shadow-primary ml-auto"
+              className="elevate ml-auto"
               size="icon-xs"
               variant="secondary"
               onClick={() => dispatch(actions.setFormState({ open: true, type: 'ingredients' }))}
@@ -88,7 +88,7 @@ export function RecipePageContent(props: RecipePageContentProps) {
               Modo de preparo
             </CardTitle>
             <Button
-              className="shadow-[0px_2px_2px_0px] shadow-primary ml-auto"
+              className="elevate ml-auto"
               size="icon-xs"
               variant="secondary"
               onClick={() => dispatch(actions.setFormState({ open: true, type: 'directions' }))}
@@ -100,10 +100,10 @@ export function RecipePageContent(props: RecipePageContentProps) {
             <ul aria-labelledby="directions-label" className="flex pl-1 pb-4 flex-col gap-2">
               {recipe.directions.map((step, index) => (
                 <li key={step.id}>
-                  <div className="flex items-start gap-4 px-[--card-spacing]">
+                  <div className="flex items-start gap-4 px-(--card-spacing)">
                     <p
                       id="instruction-label"
-                      className="bg-secondary shadow-[0px_2px_2px_0px] shadow-primary font-bold text-sm p-1 mt-1 size-6 flex items-center justify-center border rounded-full"
+                      className="bg-secondary elevate font-bold text-sm p-1 mt-1 size-6 flex items-center justify-center border rounded-full"
                     >
                       {index + 1}
                     </p>

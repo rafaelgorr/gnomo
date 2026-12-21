@@ -183,6 +183,9 @@ export interface components {
     UpdateIngredientInput: {
       description: string
     }
+    UpdateRecipeImageResponse: {
+      url: string
+    }
     /** @description The template for omitting properties. */
     UpdateRecipeInput: {
       name: string
@@ -204,9 +207,6 @@ export interface components {
     /** @description The template for omitting properties. */
     UpdateRecipeStepInput: {
       instruction: string
-    }
-    UploadRecipeResponse: {
-      url: string
     }
   }
   responses: never
@@ -395,7 +395,7 @@ export interface operations {
           [name: string]: unknown
         }
         content: {
-          'application/json': components['schemas']['UploadRecipeResponse']
+          'application/json': components['schemas']['UpdateRecipeImageResponse']
         }
       }
     }

@@ -149,7 +149,7 @@ export const updateRecipeImage = async (
   const formData = new FormData()
   formData.append('file', input.file)
 
-  const { data } = await api.post<UploadRecipeImageResponse>(
+  const { data } = await api.put<UploadRecipeImageResponse>(
     `/api/kitchen/recipes/${input.id}/image`,
     formData,
   )
