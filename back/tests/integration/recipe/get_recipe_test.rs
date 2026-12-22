@@ -10,7 +10,10 @@ use redis::AsyncCommands;
 use sqlx::{Pool, Postgres};
 
 use crate::{
-    builders::{recipe::RecipeBuilder, traits::TestBuilder},
+    builders::{
+        recipe::{TestRecipeBuilder, recipe::TestRecipeBuilderResult},
+        traits::TestBuilder,
+    },
     common::spawn_app::{SpawnAppResult, TestResult, spawn_app},
 };
 
@@ -28,7 +31,11 @@ async fn get_recipes(pool: Pool<Postgres>) -> TestResult {
     let step_2_instruction =
         "Heat remaining 2 tablespoons oil in the same skillet over medium-high heat.".to_string();
 
-    let (_, ingredients, directions, _) = RecipeBuilder::new(&RecipeDto {
+    let TestRecipeBuilderResult {
+        ingredients,
+        directions,
+        ..
+    } = TestRecipeBuilder::new(&RecipeDto {
         name: String::from("Recipe 1"),
         description: Some(String::from("This is a test recipe")),
         prep_time: 60,
@@ -95,7 +102,12 @@ async fn get_recipe(pool: Pool<Postgres>) -> TestResult {
     let step_2_instruction =
         "Heat remaining 2 tablespoons oil in the same skillet over medium-high heat.".to_string();
 
-    let (recipe, ingredients, directions, _) = RecipeBuilder::new(&RecipeDto {
+    let TestRecipeBuilderResult {
+        recipe,
+        ingredients,
+        directions,
+        ..
+    } = TestRecipeBuilder::new(&RecipeDto {
         name: String::from("Recipe 1"),
         description: Some(String::from("This is a test recipe")),
         prep_time: 30,

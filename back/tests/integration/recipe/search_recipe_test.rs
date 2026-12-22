@@ -8,7 +8,7 @@ use sqlx::{Pool, Postgres};
 
 use crate::{
     builders::{
-        recipe::{RecipeBuilder, SearchRecipeQueryBuilder},
+        recipe::{SearchRecipeQueryBuilder, TestRecipeBuilder, recipe::TestRecipeBuilderResult},
         traits::TestBuilder,
     },
     common::spawn_app::{SpawnAppResult, TestResult, spawn_app},
@@ -20,7 +20,7 @@ async fn search_recipes_by_name(pool: Pool<Postgres>) -> TestResult {
         app, redis_pool, ..
     } = spawn_app(&pool).await;
 
-    RecipeBuilder::new(&RecipeDto {
+    TestRecipeBuilder::new(&RecipeDto {
         name: String::from("Recipe 1"),
         description: Some(String::from("This is a test recipe 1")),
         prep_time: 30,
@@ -29,7 +29,7 @@ async fn search_recipes_by_name(pool: Pool<Postgres>) -> TestResult {
     .build(&pool, &redis_pool)
     .await?;
 
-    RecipeBuilder::new(&RecipeDto {
+    TestRecipeBuilder::new(&RecipeDto {
         name: String::from("Recipe 2"),
         description: Some(String::from("This is a test recipe 2")),
         prep_time: 30,
@@ -38,7 +38,7 @@ async fn search_recipes_by_name(pool: Pool<Postgres>) -> TestResult {
     .build(&pool, &redis_pool)
     .await?;
 
-    let (recipe, _, _, _) = RecipeBuilder::new(&RecipeDto {
+    let TestRecipeBuilderResult { recipe, .. } = TestRecipeBuilder::new(&RecipeDto {
         name: String::from("Chicken"),
         description: Some(String::from("Chicken recipe")),
         prep_time: 90,
@@ -89,7 +89,7 @@ async fn search_recipes_by_description(pool: Pool<Postgres>) -> TestResult {
         app, redis_pool, ..
     } = spawn_app(&pool).await;
 
-    RecipeBuilder::new(&RecipeDto {
+    TestRecipeBuilder::new(&RecipeDto {
         name: String::from("Recipe 1"),
         description: Some(String::from("This is a test recipe 1")),
         prep_time: 30,
@@ -98,7 +98,9 @@ async fn search_recipes_by_description(pool: Pool<Postgres>) -> TestResult {
     .build(&pool, &redis_pool)
     .await?;
 
-    let (recipe_1, _, _, _) = RecipeBuilder::new(&RecipeDto {
+    let TestRecipeBuilderResult {
+        recipe: recipe_1, ..
+    } = TestRecipeBuilder::new(&RecipeDto {
         name: String::from("Recipe 2"),
         description: Some(String::from("This is a test recipe description")),
         prep_time: 30,
@@ -112,7 +114,9 @@ async fn search_recipes_by_description(pool: Pool<Postgres>) -> TestResult {
     .build(&pool, &redis_pool)
     .await?;
 
-    let (recipe_2, _, _, _) = RecipeBuilder::new(&RecipeDto {
+    let TestRecipeBuilderResult {
+        recipe: recipe_2, ..
+    } = TestRecipeBuilder::new(&RecipeDto {
         name: String::from("Recipe"),
         description: Some(String::from("Search for this description")),
         prep_time: 90,
@@ -190,7 +194,7 @@ async fn search_recipes_by_tag_ids(pool: Pool<Postgres>) -> TestResult {
         app, redis_pool, ..
     } = spawn_app(&pool).await;
 
-    RecipeBuilder::new(&RecipeDto {
+    TestRecipeBuilder::new(&RecipeDto {
         name: String::from("Recipe 1"),
         description: Some(String::from("This is a test recipe 1")),
         prep_time: 30,
@@ -199,7 +203,7 @@ async fn search_recipes_by_tag_ids(pool: Pool<Postgres>) -> TestResult {
     .build(&pool, &redis_pool)
     .await?;
 
-    RecipeBuilder::new(&RecipeDto {
+    TestRecipeBuilder::new(&RecipeDto {
         name: String::from("Recipe"),
         description: Some(String::from("Search for this description")),
         prep_time: 90,
@@ -213,7 +217,7 @@ async fn search_recipes_by_tag_ids(pool: Pool<Postgres>) -> TestResult {
     .build(&pool, &redis_pool)
     .await?;
 
-    let (recipe, _, _, _) = RecipeBuilder::new(&RecipeDto {
+    let TestRecipeBuilderResult { recipe, .. } = TestRecipeBuilder::new(&RecipeDto {
         name: String::from("Recipe 2"),
         description: Some(String::from("This is a test recipe description")),
         prep_time: 30,
@@ -273,7 +277,7 @@ async fn search_recipes_by_name_and_tag_ids(pool: Pool<Postgres>) -> TestResult 
         app, redis_pool, ..
     } = spawn_app(&pool).await;
 
-    RecipeBuilder::new(&RecipeDto {
+    TestRecipeBuilder::new(&RecipeDto {
         name: String::from("Recipe 1"),
         description: Some(String::from("This is a test recipe 1")),
         prep_time: 30,
@@ -282,7 +286,7 @@ async fn search_recipes_by_name_and_tag_ids(pool: Pool<Postgres>) -> TestResult 
     .build(&pool, &redis_pool)
     .await?;
 
-    RecipeBuilder::new(&RecipeDto {
+    TestRecipeBuilder::new(&RecipeDto {
         name: String::from("Recipe"),
         description: Some(String::from("Search for this description")),
         prep_time: 90,
@@ -297,7 +301,7 @@ async fn search_recipes_by_name_and_tag_ids(pool: Pool<Postgres>) -> TestResult 
     .build(&pool, &redis_pool)
     .await?;
 
-    let (recipe, _, _, _) = RecipeBuilder::new(&RecipeDto {
+    let TestRecipeBuilderResult { recipe, .. } = TestRecipeBuilder::new(&RecipeDto {
         name: String::from("Recipe 2"),
         description: Some(String::from("Accent TÉST")),
         prep_time: 30,

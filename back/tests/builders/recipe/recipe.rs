@@ -1,25 +1,33 @@
 use back::{
     contracts::kitchen::models::RecipeTagCode,
+    models::{
+        db_ingredient::DbIngredient, db_recipe::DbRecipe, db_recipe_step::DbRecipeStep,
+        db_recipe_tag::DbRecipeTag,
+    },
     modules::recipe::{
         dto::dtos::{IngredientDto, RecipeDto, StepDto},
-        repository::{
-            RecipeRepository,
-            create::types::{CreateDbRecipeParams, CreateRecipeResult},
-        },
+        repository::{RecipeRepository, create::types::CreateDbRecipeParams},
     },
 };
 use sqlx::{Pool, Postgres};
 
 use crate::builders::traits::TestBuilder;
 
-pub struct RecipeBuilder {
+pub struct TestRecipeBuilder {
     recipe: RecipeDto,
     ingredients: Vec<IngredientDto>,
     directions: Vec<StepDto>,
     tags: Vec<RecipeTagCode>,
 }
 
-impl RecipeBuilder {
+pub struct TestRecipeBuilderResult {
+    pub recipe: DbRecipe,
+    pub ingredients: Vec<DbIngredient>,
+    pub directions: Vec<DbRecipeStep>,
+    pub tags: Vec<DbRecipeTag>,
+}
+
+impl TestRecipeBuilder {
     pub fn with_ingredient(mut self, description: &String) -> Self {
         self.ingredients.push(IngredientDto {
             description: description.clone(),
@@ -40,7 +48,7 @@ impl RecipeBuilder {
     }
 }
 
-impl TestBuilder<RecipeDto, CreateRecipeResult> for RecipeBuilder {
+impl TestBuilder<RecipeDto, TestRecipeBuilderResult> for TestRecipeBuilder {
     fn new(recipe: &RecipeDto) -> Self {
         Self {
             recipe: recipe.clone(),
@@ -54,7 +62,7 @@ impl TestBuilder<RecipeDto, CreateRecipeResult> for RecipeBuilder {
         &self,
         db_pool: &Pool<Postgres>,
         redis_pool: &deadpool_redis::Pool,
-    ) -> Result<CreateRecipeResult, sqlx::Error> {
+    ) -> Result<TestRecipeBuilderResult, sqlx::Error> {
         let recipe_repository = RecipeRepository::new(db_pool, redis_pool);
 
         let ingredients = self
@@ -98,6 +106,11 @@ impl TestBuilder<RecipeDto, CreateRecipeResult> for RecipeBuilder {
             .await
             .unwrap();
 
-        Ok((recipe, ingredients, directions, tags))
+        Ok(TestRecipeBuilderResult {
+            recipe,
+            ingredients,
+            directions,
+            tags,
+        })
     }
 }

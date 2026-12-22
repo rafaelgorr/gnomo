@@ -12,7 +12,7 @@ use sqlx::{Pool, Postgres};
 
 use crate::{
     builders::{
-        recipe::{RecipeBuilder, RecipeRequestBuilder},
+        recipe::{RecipeRequestBuilder, TestRecipeBuilder, recipe::TestRecipeBuilderResult},
         traits::TestBuilder,
     },
     common::spawn_app::{SpawnAppResult, TestResult, spawn_app},
@@ -24,7 +24,7 @@ async fn update_recipe(pool: Pool<Postgres>) -> TestResult {
         app, redis_pool, ..
     } = spawn_app(&pool).await;
 
-    let (recipe, _, _, _) = RecipeBuilder::new(&RecipeDto {
+    let TestRecipeBuilderResult { recipe, .. } = TestRecipeBuilder::new(&RecipeDto {
         name: String::from("Recipe 1"),
         description: Some(String::from("This is a test recipe")),
         prep_time: 60,

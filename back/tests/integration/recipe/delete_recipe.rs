@@ -4,7 +4,10 @@ use back::modules::recipe::dto::dtos::RecipeDto;
 use sqlx::{Pool, Postgres};
 
 use crate::{
-    builders::{recipe::RecipeBuilder, traits::TestBuilder},
+    builders::{
+        recipe::{TestRecipeBuilder, recipe::TestRecipeBuilderResult},
+        traits::TestBuilder,
+    },
     common::spawn_app::{SpawnAppResult, TestResult, spawn_app},
 };
 
@@ -22,7 +25,7 @@ async fn delete_recipe(pool: Pool<Postgres>) -> TestResult {
     let step_2_instruction =
         "Heat remaining 2 tablespoons oil in the same skillet over medium-high heat.".to_string();
 
-    let (recipe, _, _, _) = RecipeBuilder::new(&RecipeDto {
+    let TestRecipeBuilderResult { recipe, .. } = TestRecipeBuilder::new(&RecipeDto {
         name: String::from("Recipe 1"),
         description: Some(String::from("This is a test recipe")),
         prep_time: 90,
