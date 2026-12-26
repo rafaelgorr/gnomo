@@ -69,8 +69,6 @@ export function RecipeImageUpload(props: RecipeImageUploadProps) {
       .then(() => setSrc(null))
   }
 
-  console.log(src)
-
   return (
     <Field>
       <div className="w-full flex justify-center">
