@@ -128,7 +128,7 @@ services:
       - sh
       - -c
       - |
-        make run-migrations &&
+        make db-migrate &&
         make build-back ARGS="--release" &&
         exec /app/back/target/release/back
     ports:
