@@ -1,0 +1,10 @@
+{
+  "formatVersion": 1,
+  "from": "3f2e7e8976f07a6af0e002f4a9aab419d7e271d7728f0a027dbbc6c3dbc8564c",
+  "to": "3f2e7e8976f07a6af0e002f4a9aab419d7e271d7728f0a027dbbc6c3dbc8564c",
+  "providedInvariants": [
+    "seed-recipe-tags"
+  ],
+  "createdAt": "2026-12-26T19:39:03.493Z",
+  "migrationHash": "239b352eef0099cbd365c31866f0611df0935ad12faae469b4e66ca8d72f19fe"
+}

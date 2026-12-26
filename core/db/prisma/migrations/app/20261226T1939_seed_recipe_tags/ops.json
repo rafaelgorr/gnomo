@@ -1,0 +1,24 @@
+[
+  {
+    "id": "seed_recipe_tags",
+    "invariantId": "seed-recipe-tags",
+    "label": "Seed recipe tags",
+    "operationClass": "data",
+    "postcheck": [],
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "kitchen",
+        "objectType": "table",
+        "name": "db_recipe_tag"
+      }
+    },
+    "precheck": [],
+    "execute": [
+      {
+        "description": "Insert recipe tags",
+        "sql": "\n              INSERT INTO \"kitchen\".\"db_recipe_tag\" (code, label)\n                VALUES \n                  ('dinner', 'Dinner'),\n                  ('lunch', 'Lunch'),\n                  ('breakfast', 'Breakfast'),\n                  ('dessert', 'Dessert'),\n                  ('snack', 'Snack'),\n                  ('healthy', 'Healthy'),\n                  ('quick_and_easy', 'Quick & Easy'), \n                  ('vegetarian', 'Vegetarian'),\n                  ('high_protein', 'High-Protein'),\n                  ('comfort_food', 'Comfort Food')\n                ON CONFLICT (code) DO NOTHING;\n              "
+      }
+    ]
+  }
+]

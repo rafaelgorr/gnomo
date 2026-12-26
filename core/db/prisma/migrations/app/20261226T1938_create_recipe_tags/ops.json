@@ -1,0 +1,350 @@
+[
+  {
+    "id": "table.db_recipe_tag",
+    "label": "Create table \"db_recipe_tag\"",
+    "summary": "Creates table \"db_recipe_tag\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "kitchen",
+        "objectType": "table",
+        "name": "db_recipe_tag"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure table \"db_recipe_tag\" does not exist",
+        "sql": "SELECT (to_regclass($1)) IS NULL AS \"result\"",
+        "params": [
+          "\"kitchen\".\"db_recipe_tag\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "table \"db_recipe_tag\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "create table \"db_recipe_tag\"",
+        "sql": "CREATE TABLE \"kitchen\".\"db_recipe_tag\" (\n  \"code\" character varying(50) NOT NULL,\n  \"created_at\" timestamp(6) DEFAULT (now()) NOT NULL,\n  \"id\" uuid DEFAULT (gen_random_uuid()) NOT NULL,\n  \"label\" character varying(25) NOT NULL,\n  PRIMARY KEY (\"id\")\n)",
+        "params": []
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify table \"db_recipe_tag\" exists",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_class\" AS \"c\" WHERE (\"c\".\"oid\" = to_regclass($1) AND (\"c\".\"relkind\" = $2 OR \"c\".\"relkind\" = $3))) AS \"result\"",
+        "params": [
+          "\"kitchen\".\"db_recipe_tag\"",
+          "r",
+          "p"
+        ],
+        "expectation": {
+          "expects": "present",
+          "object": "table \"db_recipe_tag\""
+        }
+      }
+    ]
+  },
+  {
+    "id": "table.db_tags_on_recipes",
+    "label": "Create table \"db_tags_on_recipes\"",
+    "summary": "Creates table \"db_tags_on_recipes\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "kitchen",
+        "objectType": "table",
+        "name": "db_tags_on_recipes"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure table \"db_tags_on_recipes\" does not exist",
+        "sql": "SELECT (to_regclass($1)) IS NULL AS \"result\"",
+        "params": [
+          "\"kitchen\".\"db_tags_on_recipes\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "table \"db_tags_on_recipes\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "create table \"db_tags_on_recipes\"",
+        "sql": "CREATE TABLE \"kitchen\".\"db_tags_on_recipes\" (\n  \"assigned_at\" timestamp(6) DEFAULT (now()) NOT NULL,\n  \"recipe_id\" uuid NOT NULL,\n  \"tag_id\" uuid NOT NULL,\n  PRIMARY KEY (\"recipe_id\", \"tag_id\")\n)",
+        "params": []
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify table \"db_tags_on_recipes\" exists",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_class\" AS \"c\" WHERE (\"c\".\"oid\" = to_regclass($1) AND (\"c\".\"relkind\" = $2 OR \"c\".\"relkind\" = $3))) AS \"result\"",
+        "params": [
+          "\"kitchen\".\"db_tags_on_recipes\"",
+          "r",
+          "p"
+        ],
+        "expectation": {
+          "expects": "present",
+          "object": "table \"db_tags_on_recipes\""
+        }
+      }
+    ]
+  },
+  {
+    "id": "unique.db_recipe_tag.db_recipe_tag_code_key",
+    "label": "Add unique constraint on \"db_recipe_tag\" (code)",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "kitchen",
+        "objectType": "unique",
+        "name": "db_recipe_tag_code_key",
+        "table": "db_recipe_tag"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure constraint \"db_recipe_tag_code_key\" does not exist",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3))) AS \"result\"",
+        "params": [
+          "db_recipe_tag_code_key",
+          "kitchen",
+          "\"kitchen\".\"db_recipe_tag\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "constraint \"db_recipe_tag_code_key\" on \"db_recipe_tag\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "add unique constraint \"db_recipe_tag_code_key\"",
+        "sql": "ALTER TABLE \"kitchen\".\"db_recipe_tag\" ADD CONSTRAINT \"db_recipe_tag_code_key\" UNIQUE (\"code\")"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify unique constraint \"db_recipe_tag_code_key\" exists on (code)",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3) AND \"c\".\"contype\" = $4 AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"c\".\"conkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"c\".\"conrelid\" AND key_attribute.attnum = key_column.attnum) = ($5)::jsonb)) AS \"result\"",
+        "params": [
+          "db_recipe_tag_code_key",
+          "kitchen",
+          "\"kitchen\".\"db_recipe_tag\"",
+          "u",
+          "[\"code\"]"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "index.db_tags_on_recipes.db_tags_on_recipes_recipe_id_idx_bc78e692",
+    "label": "Create index \"db_tags_on_recipes_recipe_id_idx_bc78e692\" on \"db_tags_on_recipes\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "kitchen",
+        "objectType": "index",
+        "name": "db_tags_on_recipes_recipe_id_idx_bc78e692",
+        "table": "db_tags_on_recipes"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure index \"db_tags_on_recipes_recipe_id_idx_bc78e692\" does not exist",
+        "sql": "SELECT (to_regclass($1)) IS NULL AS \"result\"",
+        "params": [
+          "\"kitchen\".\"db_tags_on_recipes_recipe_id_idx_bc78e692\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "index \"db_tags_on_recipes_recipe_id_idx_bc78e692\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "create index \"db_tags_on_recipes_recipe_id_idx_bc78e692\"",
+        "sql": "CREATE INDEX \"db_tags_on_recipes_recipe_id_idx_bc78e692\" ON \"kitchen\".\"db_tags_on_recipes\" (\"recipe_id\")",
+        "params": []
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify index \"db_tags_on_recipes_recipe_id_idx_bc78e692\" exists on \"db_tags_on_recipes\" with the planned definition",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_class\" AS \"c\" INNER JOIN \"pg_index\" AS \"i\" ON \"i\".\"indexrelid\" = \"c\".\"oid\" INNER JOIN \"pg_am\" AS \"m\" ON \"m\".\"oid\" = \"c\".\"relam\" WHERE (\"c\".\"oid\" = to_regclass($1) AND (\"c\".\"relkind\" = $2 OR \"c\".\"relkind\" = $3) AND \"i\".\"indrelid\" = to_regclass($4) AND NOT (\"i\".\"indisunique\") AND \"m\".\"amname\" = $5 AND ((\"i\".\"indexprs\" IS NULL AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"i\".\"indkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"i\".\"indrelid\" AND key_attribute.attnum = key_column.attnum) = ($6)::jsonb) AND (SELECT coalesce(jsonb_agg(key_option.option ORDER BY key_option.position), '[]'::jsonb) FROM unnest(\"i\".\"indoption\"::int2[]) WITH ORDINALITY AS key_option(option, position)) = ($7)::jsonb) AND \"i\".\"indpred\" IS NULL)) AS \"result\"",
+        "params": [
+          "\"kitchen\".\"db_tags_on_recipes_recipe_id_idx_bc78e692\"",
+          "i",
+          "I",
+          "\"kitchen\".\"db_tags_on_recipes\"",
+          "btree",
+          "[\"recipe_id\"]",
+          "[0]"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "index.db_tags_on_recipes.db_tags_on_recipes_tag_id_idx_94b47830",
+    "label": "Create index \"db_tags_on_recipes_tag_id_idx_94b47830\" on \"db_tags_on_recipes\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "kitchen",
+        "objectType": "index",
+        "name": "db_tags_on_recipes_tag_id_idx_94b47830",
+        "table": "db_tags_on_recipes"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure index \"db_tags_on_recipes_tag_id_idx_94b47830\" does not exist",
+        "sql": "SELECT (to_regclass($1)) IS NULL AS \"result\"",
+        "params": [
+          "\"kitchen\".\"db_tags_on_recipes_tag_id_idx_94b47830\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "index \"db_tags_on_recipes_tag_id_idx_94b47830\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "create index \"db_tags_on_recipes_tag_id_idx_94b47830\"",
+        "sql": "CREATE INDEX \"db_tags_on_recipes_tag_id_idx_94b47830\" ON \"kitchen\".\"db_tags_on_recipes\" (\"tag_id\")",
+        "params": []
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify index \"db_tags_on_recipes_tag_id_idx_94b47830\" exists on \"db_tags_on_recipes\" with the planned definition",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_class\" AS \"c\" INNER JOIN \"pg_index\" AS \"i\" ON \"i\".\"indexrelid\" = \"c\".\"oid\" INNER JOIN \"pg_am\" AS \"m\" ON \"m\".\"oid\" = \"c\".\"relam\" WHERE (\"c\".\"oid\" = to_regclass($1) AND (\"c\".\"relkind\" = $2 OR \"c\".\"relkind\" = $3) AND \"i\".\"indrelid\" = to_regclass($4) AND NOT (\"i\".\"indisunique\") AND \"m\".\"amname\" = $5 AND ((\"i\".\"indexprs\" IS NULL AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"i\".\"indkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"i\".\"indrelid\" AND key_attribute.attnum = key_column.attnum) = ($6)::jsonb) AND (SELECT coalesce(jsonb_agg(key_option.option ORDER BY key_option.position), '[]'::jsonb) FROM unnest(\"i\".\"indoption\"::int2[]) WITH ORDINALITY AS key_option(option, position)) = ($7)::jsonb) AND \"i\".\"indpred\" IS NULL)) AS \"result\"",
+        "params": [
+          "\"kitchen\".\"db_tags_on_recipes_tag_id_idx_94b47830\"",
+          "i",
+          "I",
+          "\"kitchen\".\"db_tags_on_recipes\"",
+          "btree",
+          "[\"tag_id\"]",
+          "[0]"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "foreignKey.db_tags_on_recipes.db_tags_on_recipes_recipe_id_fkey",
+    "label": "Add foreign key \"db_tags_on_recipes_recipe_id_fkey\" on \"db_tags_on_recipes\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "kitchen",
+        "objectType": "foreignKey",
+        "name": "db_tags_on_recipes_recipe_id_fkey",
+        "table": "db_tags_on_recipes"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure FK \"db_tags_on_recipes_recipe_id_fkey\" does not exist",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3))) AS \"result\"",
+        "params": [
+          "db_tags_on_recipes_recipe_id_fkey",
+          "kitchen",
+          "\"kitchen\".\"db_tags_on_recipes\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "FK \"db_tags_on_recipes_recipe_id_fkey\" on \"db_tags_on_recipes\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "add FK \"db_tags_on_recipes_recipe_id_fkey\"",
+        "sql": "ALTER TABLE \"kitchen\".\"db_tags_on_recipes\"\nADD CONSTRAINT \"db_tags_on_recipes_recipe_id_fkey\"\nFOREIGN KEY (\"recipe_id\")\nREFERENCES \"kitchen\".\"db_recipe\" (\"id\")"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify FK \"db_tags_on_recipes_recipe_id_fkey\" exists with the planned columns, referenced table and actions",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3) AND \"c\".\"contype\" = $4 AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"c\".\"conkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"c\".\"conrelid\" AND key_attribute.attnum = key_column.attnum) = ($5)::jsonb AND \"c\".\"confrelid\" = to_regclass($6) AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"c\".\"confkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"c\".\"confrelid\" AND key_attribute.attnum = key_column.attnum) = ($7)::jsonb AND \"c\".\"confdeltype\" = $8 AND \"c\".\"confupdtype\" = $9)) AS \"result\"",
+        "params": [
+          "db_tags_on_recipes_recipe_id_fkey",
+          "kitchen",
+          "\"kitchen\".\"db_tags_on_recipes\"",
+          "f",
+          "[\"recipe_id\"]",
+          "\"kitchen\".\"db_recipe\"",
+          "[\"id\"]",
+          "a",
+          "a"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "foreignKey.db_tags_on_recipes.db_tags_on_recipes_tag_id_fkey",
+    "label": "Add foreign key \"db_tags_on_recipes_tag_id_fkey\" on \"db_tags_on_recipes\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "kitchen",
+        "objectType": "foreignKey",
+        "name": "db_tags_on_recipes_tag_id_fkey",
+        "table": "db_tags_on_recipes"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure FK \"db_tags_on_recipes_tag_id_fkey\" does not exist",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3))) AS \"result\"",
+        "params": [
+          "db_tags_on_recipes_tag_id_fkey",
+          "kitchen",
+          "\"kitchen\".\"db_tags_on_recipes\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "FK \"db_tags_on_recipes_tag_id_fkey\" on \"db_tags_on_recipes\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "add FK \"db_tags_on_recipes_tag_id_fkey\"",
+        "sql": "ALTER TABLE \"kitchen\".\"db_tags_on_recipes\"\nADD CONSTRAINT \"db_tags_on_recipes_tag_id_fkey\"\nFOREIGN KEY (\"tag_id\")\nREFERENCES \"kitchen\".\"db_recipe_tag\" (\"id\")"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify FK \"db_tags_on_recipes_tag_id_fkey\" exists with the planned columns, referenced table and actions",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3) AND \"c\".\"contype\" = $4 AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"c\".\"conkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"c\".\"conrelid\" AND key_attribute.attnum = key_column.attnum) = ($5)::jsonb AND \"c\".\"confrelid\" = to_regclass($6) AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"c\".\"confkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"c\".\"confrelid\" AND key_attribute.attnum = key_column.attnum) = ($7)::jsonb AND \"c\".\"confdeltype\" = $8 AND \"c\".\"confupdtype\" = $9)) AS \"result\"",
+        "params": [
+          "db_tags_on_recipes_tag_id_fkey",
+          "kitchen",
+          "\"kitchen\".\"db_tags_on_recipes\"",
+          "f",
+          "[\"tag_id\"]",
+          "\"kitchen\".\"db_recipe_tag\"",
+          "[\"id\"]",
+          "a",
+          "a"
+        ]
+      }
+    ]
+  }
+]

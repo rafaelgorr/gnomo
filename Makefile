@@ -1,34 +1,36 @@
 -include back/.env
 
 DATABASE_URL ?= postgres://test:test@localhost:5434/test
-TEST_DATABASE_URL ?= postgres://gnomo:gnomo@localhost:5435/test_gnome_db
+TEST_DATABASE_URL ?= postgres://gnomo:gnomo@localhost:5435/gnome_test_db
 
 # CORE 
 
-.PHONY: run-migrations
-run-migrations:
-	cd core && \
-	pnpm prisma migrate dev
 
-.PHONY: run-test-migrations
-run-test-migrations:
+.PHONY: db-emit-contract
+db-emit-contract:
 	cd core && \
-	DATABASE_URL=${TEST_DATABASE_URL} pnpm prisma migrate dev
+	pnpm prisma contract emit
 
-.PHONY: reset-test-db
-reset-test-db:
+.PHONY: db-update
+db-update:
 	cd core && \
-	DATABASE_URL=${TEST_DATABASE_URL} pnpm prisma migrate reset
+	pnpm prisma db update --to db
 
-.PHONY: create-migration
-create-migration:
+.PHONY: db-migrate
+db-migrate: db-update
 	cd core && \
-	pnpm prisma migrate dev --create-only
+	pnpm prisma db migrate --to db
 
-.PHONY: build-core
-build-core:
+.PHONY: db-migration-plan
+db-migration-plan:
 	cd core && \
-	pnpm prisma generate
+	pnpm prisma migration plan --name $(name)
+
+.PHONY: db-migration-new
+db-migration-new:
+	cd core && \
+	pnpm prisma migration new --name $(name) --from $(from)
+
 
 # SHARED
 
@@ -73,17 +75,17 @@ generate-models:
 	-s kitchen
 
 .PHONY: run-back
-run-back: build-core generate-back-contracts
+run-back: generate-back-contracts
 	cd back && \
 	cargo watch -w src --no-gitignore -w .env -x check -x run
 
 .PHONY: build-back
-build-back: build-core
+build-back: 
 	cd back && \
 	cargo build $(ARGS)
 
 .PHONY: test-back
-test-back: run-test-migrations 
+test-back: db-test-migrate
 	cd back && \
 	DATABASE_URL=${TEST_DATABASE_URL} cargo test
 
