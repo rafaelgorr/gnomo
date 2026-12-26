@@ -1,0 +1,14 @@
+// use prisma-8
+
+namespace kitchen {
+  model DbIngredient {
+    id Uuid @id @default(sql`gen_random_uuid()`)
+
+    description String(storage: varchar, length: 100)
+
+    recipe    DbRecipe @relation(fields: [recipe_id], references: [id], onDelete: Cascade)
+    recipe_id Uuid
+
+    @@map("db_ingredient")
+  }  
+}

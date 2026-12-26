@@ -1,10 +1,14 @@
-import "dotenv/config";
-import { defineConfig, env } from "prisma/config";
+import 'dotenv/config'
+import { definePrismaConfig } from 'prisma/config'
+import { defineConfig } from '@prisma/orm-postgres/config'
 
-export default defineConfig({
-  schema: "db/prisma/schema",
-  migrations: { path: "db/prisma/migrations" },
-  datasource: {
-    url: env("DATABASE_URL"),
-  },
-});
+export default definePrismaConfig({
+  orm: defineConfig({
+    contract: './db/prisma/contracts/**/*.prisma',
+    output: './db/generated/prisma',
+    migrations: { dir: './db/prisma/migrations' },
+    db: {
+      connection: process.env['DATABASE_URL'],
+    },
+  }),
+})

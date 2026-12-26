@@ -1,0 +1,62 @@
+// use prisma-8
+namespace kitchen {
+  model DbRecipeTag {
+    id         Uuid                                       @id @default(sql`gen_random_uuid()`)
+
+    code       String(storage: varchar, length: 50)       @unique
+    label      String(storage: varchar, length: 25)
+    recipes    DbTagsOnRecipes[]
+
+    created_at DateTime(storage: timestamp, precision: 6) @default(now())
+
+    @@index([code])
+    @@map("db_recipe_tag")
+  }
+
+  model DbTagsOnRecipes {
+    recipe_id   Uuid
+    recipe      DbRecipe                                   @relation(fields: [recipe_id], references: [id])
+
+    tag_id      Uuid
+    tag         DbRecipeTag                                @relation(fields: [tag_id], references: [id])
+
+    assigned_at DateTime(storage: timestamp, precision: 6) @default(now())
+
+    @@id([recipe_id, tag_id])
+    @@map("db_tags_on_recipes")
+  }
+
+  model DbStep {
+    id          Uuid                                  @id @default(sql`gen_random_uuid()`)
+
+    instruction String(storage: varchar, length: 500)
+
+    recipe_id   Uuid
+    recipe      DbRecipe                              @relation(fields: [recipe_id], references: [id])
+
+    @@map("db_recipe_step")
+  }
+
+  model DbRecipe {
+    id          Uuid                                        @id @default(sql`gen_random_uuid()`)
+
+    name        String(storage: varchar, length: 100)
+    description String(storage: varchar, length: 500)?
+
+    // times in minutes
+    prep_time   Int
+    cook_time   Int
+
+    image_key   String(storage: varchar, length: 100)?
+
+    ingredients DbIngredient[]
+    directions  DbStep[]
+
+    created_at  DateTime(storage: timestamp, precision: 6)  @default(now())
+    updated_at  DateTime(storage: timestamp, precision: 6)? @onUpdate(now())
+    deleted_at  DateTime(storage: timestamp, precision: 6)?
+    tags        DbTagsOnRecipes[]
+
+    @@map("db_recipe")
+  }
+}
