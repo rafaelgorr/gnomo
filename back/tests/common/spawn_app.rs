@@ -1,13 +1,10 @@
-use std::{
-    fs,
-    path::{Path, PathBuf},
-};
-
 use axum::Router;
 use back::app::create_app;
 use sqlx::{Pool, Postgres};
 
-use super::{aws::spawn_aws_s3_config, redis::spawn_redis_connection_pool};
+use super::{
+    aws::spawn_aws_s3_config, prisma::run_prisma8_migrations, redis::spawn_redis_connection_pool,
+};
 
 pub struct SpawnAppResult {
     pub app: Router,
@@ -17,33 +14,11 @@ pub struct SpawnAppResult {
 
 pub type TestResult = Result<(), Box<dyn std::error::Error + Send + Sync>>;
 
-fn migration_dirs(path: impl AsRef<Path>) -> std::io::Result<Vec<PathBuf>> {
-    let mut dirs = fs::read_dir(path)?
-        .filter_map(Result::ok)
-        .map(|entry| entry.path())
-        .filter(|path| path.is_dir())
-        .collect::<Vec<_>>();
-
-    dirs.sort();
-
-    Ok(dirs)
-}
-
 pub async fn spawn_app(pool: &Pool<Postgres>) -> SpawnAppResult {
-    let dirs = migration_dirs(Path::new("../core/db/prisma/migrations")).unwrap();
-
-    for dir in dirs {
-        let sql = std::fs::read_to_string(dir.join("migration.sql"));
-
-        let sql_str = match sql {
-            Ok(str) => str,
-            Err(_) => panic!(),
-        };
-
-        let _ = sqlx::raw_sql(sqlx::AssertSqlSafe(sql_str))
-            .execute(pool)
-            .await;
-    }
+    match run_prisma8_migrations(&pool).await {
+        Err(error) => panic!("{}", &error.to_string()),
+        Ok(_) => {}
+    };
 
     let redis_pool = match spawn_redis_connection_pool().await {
         Ok(connection) => connection,
