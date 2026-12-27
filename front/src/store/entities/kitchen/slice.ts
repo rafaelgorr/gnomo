@@ -32,7 +32,7 @@ const slice = createSlice({
       })
       .addCase(kitchenActions.searchRecipes.fulfilled, (state, action) => {
         adapter.upsertMany(state.recipes, action.payload)
-        const { matcher = '', tagIds } = action.meta.arg
+        const { matcher = '', tagIds = [] } = action.meta.arg
         const index = hash({ matcher, tagIds })
         state.matchedRecipesIds[index] = action.payload.map((recipe) => recipe.id)
       })

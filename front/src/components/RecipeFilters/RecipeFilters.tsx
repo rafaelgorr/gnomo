@@ -8,7 +8,7 @@ import {
   InputGroupInput,
   Spinner,
 } from '@gnomo/uikit'
-import { SearchIcon, TagIcon } from 'lucide-react'
+import { SearchIcon, TagIcon, XIcon } from 'lucide-react'
 import { useEffect } from 'react'
 import { useDebounce } from 'use-debounce'
 
@@ -61,6 +61,9 @@ export function RecipeFilters() {
               <Spinner />
             </InputGroupAddon>
           ) : null}
+          <InputGroupAddon align="inline-end" onClick={() => dispatch(actions.setMatcher(''))}>
+            <XIcon />
+          </InputGroupAddon>
         </InputGroup>
         <CollapsibleTrigger
           render={
