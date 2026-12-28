@@ -76,9 +76,25 @@ export interface paths {
       cookie?: never
     }
     get?: never
-    put?: never
-    post: operations['Recipes_upload_image']
+    put: operations['Recipes_upload_image']
+    post?: never
     delete: operations['Recipes_delete_image']
+    options?: never
+    head?: never
+    patch?: never
+    trace?: never
+  }
+  '/api/kitchen/recipes/{id}/image/generate': {
+    parameters: {
+      query?: never
+      header?: never
+      path?: never
+      cookie?: never
+    }
+    get?: never
+    put: operations['Recipes_generate_recipe_image']
+    post?: never
+    delete?: never
     options?: never
     head?: never
     patch?: never
@@ -113,6 +129,9 @@ export interface components {
     /** @description The template for omitting properties. */
     CreateRecipeStepInput: {
       instruction: string
+    }
+    GenerateRecipeImageResponse: {
+      url: string
     }
     GetRecipeResponse: {
       recipe: components['schemas']['RecipeOutput']
@@ -417,6 +436,28 @@ export interface operations {
           [name: string]: unknown
         }
         content?: never
+      }
+    }
+  }
+  Recipes_generate_recipe_image: {
+    parameters: {
+      query?: never
+      header?: never
+      path: {
+        id: string
+      }
+      cookie?: never
+    }
+    requestBody?: never
+    responses: {
+      /** @description The request has succeeded. */
+      200: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['GenerateRecipeImageResponse']
+        }
       }
     }
   }

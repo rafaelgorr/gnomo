@@ -17,3 +17,11 @@ model UpdateRecipeRequest {
 model UpdateRecipeResponse {
   recipe: RecipeOutput;
 }
+
+model UpdateRecipeImageResponse {
+  url: string;
+}
+
+model GenerateRecipeImageResponse {
+  url: string;
+}

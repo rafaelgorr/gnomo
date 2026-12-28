@@ -9,15 +9,15 @@
   "dependencies": {
     "@tooling/eslint": "workspace:*",
     "@tooling/prettier": "workspace:*",
-    "@typespec/compiler": "^1.18.0",
-    "@typespec/http": "^1.18.0",
-    "@typespec/openapi": "^1.18.0",
-    "@typespec/openapi3": "^1.18.0",
-    "@typespec/rest": "^0.88.0",
+    "@typespec/compiler": "^1.19.0",
+    "@typespec/http": "^1.19.0",
+    "@typespec/openapi": "^1.19.0",
+    "@typespec/openapi3": "^1.19.0",
+    "@typespec/rest": "^0.89.0",
     "tsx": "catalog:"
   },
   "prettier": "@tooling/prettier",
   "devDependencies": {
-    "@openapitools/openapi-generator-cli": "^2.42.0"
+    "@openapitools/openapi-generator-cli": "^2.45.0"
   }
 }

@@ -61,9 +61,11 @@ export function RecipeFilters() {
               <Spinner />
             </InputGroupAddon>
           ) : null}
-          <InputGroupAddon align="inline-end" onClick={() => dispatch(actions.setMatcher(''))}>
-            <XIcon />
-          </InputGroupAddon>
+          {matcher.length > 0 ? (
+            <InputGroupAddon align="inline-end" onClick={() => dispatch(actions.setMatcher(''))}>
+              <XIcon />
+            </InputGroupAddon>
+          ) : null}
         </InputGroup>
         <CollapsibleTrigger
           render={

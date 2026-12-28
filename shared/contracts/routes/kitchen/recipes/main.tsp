@@ -31,7 +31,11 @@ interface Recipes {
   @post
   create(@body request: CreateRecipeRequest): CreateRecipeResponse;
 
-  @post
+  @put
+  @route("/{id}/image/generate")
+  generate_recipe_image(@path id: string): GenerateRecipeImageResponse;
+
+  @put
   @route("/{id}/image")
   upload_image(
     @header contentType: "multipart/form-data",

@@ -19,7 +19,3 @@ model CreateRecipeRequest {
 model CreateRecipeResponse {
   recipe: RecipeOutput;
 }
-
-model UpdateRecipeImageResponse {
-  url: string;
-}
