@@ -10,7 +10,10 @@ use sqlx::{Pool, Postgres};
 use std::{net::SocketAddr, sync::Arc};
 
 use crate::{
-    app_error::fallback_handler, app_state::AppState, client::aws::AwsS3Client, modules,
+    app_error::fallback_handler,
+    app_state::AppState,
+    client::{aws::AwsS3Client, openai::OpenAIClient},
+    modules,
     utils::shutdown_signal::shutdown_signal,
 };
 
@@ -22,14 +25,17 @@ pub async fn create_app(
     (s3_config, endpoint_url): (&aws_sdk_s3::Config, String),
 ) -> Router {
     let aws_s3_client = Arc::new(AwsS3Client::new(s3_config, &endpoint_url));
+    let openai_client = Arc::new(OpenAIClient::new());
 
     let app_state = AppState {
         recipe_service: modules::recipe::create_recipe_module(
             db_pool,
             redis_pool,
             aws_s3_client.clone(),
+            openai_client.clone(),
         ),
         aws_s3_client,
+        openai_client,
     };
 
     let allowed_origin = "http://localhost:3030"

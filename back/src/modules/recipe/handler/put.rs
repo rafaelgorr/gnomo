@@ -9,7 +9,8 @@ use crate::{
     app_error::AppError,
     app_state::AppState,
     contracts::kitchen::models::{
-        RecipeOutput, UpdateRecipeImageResponse, UpdateRecipeRequest, UpdateRecipeResponse,
+        GenerateRecipeImageResponse, RecipeOutput, UpdateRecipeImageResponse, UpdateRecipeRequest,
+        UpdateRecipeResponse,
     },
     modules::recipe::dto::{get::Recipe, update::UpdateRecipeRequestDto},
 };
@@ -59,4 +60,16 @@ pub async fn upload_recipe_image(
         .await?;
 
     Ok(Json(UpdateRecipeImageResponse { url }))
+}
+
+pub async fn generate_recipe_image(
+    State(state): State<AppState>,
+    Path(recipe_id): Path<Uuid>,
+) -> Result<Json<GenerateRecipeImageResponse>, AppError> {
+    let url = state
+        .recipe_service
+        .generate_recipe_image(recipe_id)
+        .await?;
+
+    Ok(Json(GenerateRecipeImageResponse { url }))
 }

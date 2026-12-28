@@ -38,6 +38,8 @@ deadpool-redis = "0.23.1"
 axum-extra = { version = "0.12.6", features = ["query"] }
 aws-config = "1.15.0"
 aws-sdk-s3 = "1.166.0"
+async-openai = { version = "0.43.0", features = ["image", "responses"] }
+base64 = "0.23.1"
 
 [dev-dependencies]
 axum-test = "21.1.0"

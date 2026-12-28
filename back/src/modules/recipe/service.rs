@@ -6,12 +6,13 @@ use uuid::Uuid;
 
 use crate::{
     app_error::AppError,
-    client::aws::AwsS3Client,
+    client::{aws::AwsS3Client, openai::OpenAIClient},
     models::{
         db_ingredient::DbIngredient, db_recipe::DbRecipe, db_recipe_step::DbRecipeStep,
         db_recipe_tag::DbRecipeTag,
     },
     modules::recipe::repository::RecipeRepository,
+    utils::gnomo_prompt::get_gnomo_recipe_prompt,
 };
 
 use super::{
@@ -29,13 +30,19 @@ use super::{
 pub struct RecipeService {
     recipe_repository: RecipeRepository,
     aws_s3_client: Arc<AwsS3Client>,
+    openai_client: Arc<OpenAIClient>,
 }
 
 impl RecipeService {
-    pub fn new(repository: RecipeRepository, aws_s3_client: Arc<AwsS3Client>) -> Self {
+    pub fn new(
+        repository: RecipeRepository,
+        aws_s3_client: Arc<AwsS3Client>,
+        openai_client: Arc<OpenAIClient>,
+    ) -> Self {
         Self {
             recipe_repository: repository,
             aws_s3_client,
+            openai_client,
         }
     }
 
@@ -179,6 +186,35 @@ impl RecipeService {
 
         self.recipe_repository
             .update_recipe_image_key(id, Some(&key))
+            .await?;
+
+        let url = self.aws_s3_client.put_object(&key, byte_stream).await?;
+
+        Ok(url)
+    }
+
+    pub async fn generate_recipe_image(&self, recipe_id: Uuid) -> Result<String, AppError> {
+        let GetRecipeRepositoryResult(recipe, ..) =
+            self.recipe_repository.get_recipe_by_id(recipe_id).await?;
+
+        let generated_image = match self
+            .openai_client
+            .generate_image(get_gnomo_recipe_prompt(&recipe.name, recipe.description))
+            .await
+        {
+            Ok(png_bytes) => png_bytes,
+            Err(error) => return Err(AppError::OpenAIError(error.to_string())),
+        };
+
+        let byte_stream = ByteStream::from(generated_image);
+        let key = AwsS3Client::create_aws_object_key(
+            String::from("recipes"),
+            recipe_id,
+            String::from("png"),
+        );
+
+        self.recipe_repository
+            .update_recipe_image_key(recipe_id, Some(&key))
             .await?;
 
         let url = self.aws_s3_client.put_object(&key, byte_stream).await?;

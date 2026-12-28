@@ -16,6 +16,9 @@ pub enum AppError {
     #[error("AWS S3 error occurred")]
     AwsS3Error(String),
 
+    #[error("OpenAI error occurred")]
+    OpenAIError(String),
+
     #[error("Requested resource was not found")]
     NotFound,
 
@@ -47,6 +50,7 @@ impl IntoResponse for AppError {
             }
             AppError::RedisError(msg) => (StatusCode::INTERNAL_SERVER_ERROR, msg),
             AppError::AwsS3Error(msg) => (StatusCode::INTERNAL_SERVER_ERROR, msg),
+            AppError::OpenAIError(msg) => (StatusCode::INTERNAL_SERVER_ERROR, msg),
             AppError::NotFound => (StatusCode::NOT_FOUND, self.to_string()),
             AppError::BadRequest(msg) => (StatusCode::BAD_REQUEST, msg),
             AppError::RouteNotFound => (StatusCode::NOT_FOUND, self.to_string()),

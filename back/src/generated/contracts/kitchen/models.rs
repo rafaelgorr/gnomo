@@ -41,6 +41,12 @@ pub struct CreateRecipeStepInput {
     pub instruction: String,
 }
 
+/// GenerateRecipeImageResponse
+#[derive(Debug, Clone, Serialize, Deserialize)]
+pub struct GenerateRecipeImageResponse {
+    pub url: String,
+}
+
 /// GetRecipeResponse
 #[derive(Debug, Clone, Serialize, Deserialize)]
 pub struct GetRecipeResponse {
@@ -235,4 +241,9 @@ pub struct RecipesUpdateResponse200 {
 #[derive(Debug, Clone, Deserialize)]
 pub struct RecipesUploadImageResponse200 {
     pub body: UpdateRecipeImageResponse,
+}
+/// The request has succeeded.
+#[derive(Debug, Clone, Deserialize)]
+pub struct RecipesGenerateRecipeImageResponse200 {
+    pub body: GenerateRecipeImageResponse,
 }
