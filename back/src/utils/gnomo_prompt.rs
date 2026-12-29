@@ -12,7 +12,7 @@ Extend the character's body as needed to show both hands holding and presenting 
 
 Keep the character visually consistent with the reference image. Center the complete character and dish.
 
-Output as a PNG with a fully transparent alpha background. No scenery, background, text, logos, or extra objects.
+Output as a PNG with a **solid pure white background (#FFFFFF)**. No transparency, scenery, gradients, shadows on the background, text, logos, or extra objects.
 
 "#,
         recipe_name,

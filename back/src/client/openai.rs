@@ -23,13 +23,16 @@ impl OpenAIClient {
         }
     }
 
-    pub async fn generate_image(&self, prompt: String) -> Result<Vec<u8>, Box<dyn Error>> {
-        println!("Working directory: {:?}", std::env::current_dir()?);
+    pub async fn edit_image(
+        &self,
+        prompt: String,
+        image_path: String,
+    ) -> Result<Vec<u8>, Box<dyn Error>> {
         let request = CreateImageEditRequestArgs::default()
             .model(ImageModel::GptImage2_2026_04_21)
             // .model(ImageModel::GptImage2_5Flare)
             // .background(ImageBackground::Transparent)
-            .image("./assets/gnome.png")
+            .image(image_path)
             .output_format(ImageOutputFormat::Png)
             .prompt(prompt)
             .n(1)

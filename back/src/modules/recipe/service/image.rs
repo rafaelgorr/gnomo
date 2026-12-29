@@ -3,9 +3,10 @@ use axum::extract::Multipart;
 use uuid::Uuid;
 
 use crate::{
-    app_error::AppError, client::aws::AwsS3Client,
+    app_error::AppError,
+    client::aws::AwsS3Client,
     modules::recipe::repository::get::types::GetRecipeRepositoryResult,
-    utils::gnomo_prompt::get_gnomo_recipe_prompt,
+    utils::{exe_dir::get_exe_dir, gnomo_prompt::get_gnomo_recipe_prompt},
 };
 
 use super::RecipeService;
@@ -55,9 +56,17 @@ impl RecipeService {
         let GetRecipeRepositoryResult(recipe, ..) =
             self.recipe_repository.get_recipe_by_id(recipe_id).await?;
 
+        let gnomo_image_path = match get_exe_dir() {
+            Ok(exe_path) => format!("{}/../../assets/gnome.png", exe_path.display()),
+            Err(error) => return Err(AppError::AssetNotFound(error.to_string())),
+        };
+
         let generated_image = match self
             .openai_client
-            .generate_image(get_gnomo_recipe_prompt(&recipe.name, recipe.description))
+            .edit_image(
+                get_gnomo_recipe_prompt(&recipe.name, recipe.description),
+                gnomo_image_path,
+            )
             .await
         {
             Ok(png_bytes) => png_bytes,

@@ -22,6 +22,9 @@ pub enum AppError {
     #[error("Requested resource was not found")]
     NotFound,
 
+    #[error("Asset not found")]
+    AssetNotFound(String),
+
     #[error("Invalid client input: {0}")]
     BadRequest(String),
 
@@ -51,6 +54,7 @@ impl IntoResponse for AppError {
             AppError::RedisError(msg) => (StatusCode::INTERNAL_SERVER_ERROR, msg),
             AppError::AwsS3Error(msg) => (StatusCode::INTERNAL_SERVER_ERROR, msg),
             AppError::OpenAIError(msg) => (StatusCode::INTERNAL_SERVER_ERROR, msg),
+            AppError::AssetNotFound(msg) => (StatusCode::INTERNAL_SERVER_ERROR, msg),
             AppError::NotFound => (StatusCode::NOT_FOUND, self.to_string()),
             AppError::BadRequest(msg) => (StatusCode::BAD_REQUEST, msg),
             AppError::RouteNotFound => (StatusCode::NOT_FOUND, self.to_string()),
