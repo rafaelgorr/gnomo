@@ -1,14 +1,19 @@
 pub fn get_gnomo_recipe_prompt(recipe_name: &String, recipe_description: Option<String>) -> String {
     format!(
         r#"
-Create the iconic RuneScape Gnome Child, preserving its original face, sideways-looking eyes, neutral expression, large pointed ears, tall light-green cone hat, and green tunic.
+Edit the provided image, using it as the exact character reference.
+
+Preserve the original RuneScape Gnome Child's face, facial proportions, sideways-looking eyes, neutral expression, pointed ears, tall light-green hat, green tunic, and original low-poly, pixelated 3D style. Do not redesign or replace the character.
 
 Recipe name: {}
 Recipe description: {}
 
-Show the Gnome Child holding and presenting the finished dish with both hands. Make the food recognizable and visually appealing, accurately reflecting the recipe ingredients.
+Extend the character's body as needed to show both hands holding and presenting the finished dish. Make the food recognizable, appetizing, and faithful to the recipe.
 
-Keep the original low-poly, pixelated 3D RuneScape style, with soft shading and chunky edges. Centered composition, transparent background, no text or extra elements.
+Keep the character visually consistent with the reference image. Center the complete character and dish.
+
+Output as a PNG with a fully transparent alpha background. No scenery, background, text, logos, or extra objects.
+
 "#,
         recipe_name,
         recipe_description.unwrap_or(String::new())
