@@ -135,7 +135,7 @@ export const getRecipeTags = async (): Promise<GetRecipeTags['output']> => {
 }
 
 export type UploadRecipeImageResponse =
-  paths['/api/kitchen/recipes/{id}/image']['post']['responses']['200']['content']['application/json']
+  paths['/api/kitchen/recipes/{id}/image']['put']['responses']['200']['content']['application/json']
 
 export type UpdateRecipeImage = {
   input: { id: string; file: File }
@@ -151,6 +151,24 @@ export const updateRecipeImage = async (
   const { data } = await api.put<UploadRecipeImageResponse>(
     `/api/kitchen/recipes/${input.id}/image`,
     formData,
+  )
+
+  return { url: data.url }
+}
+
+export type GenerateRecipeImageResponse =
+  paths['/api/kitchen/recipes/{id}/image/generate']['put']['responses']['200']['content']['application/json']
+
+export type GenerateRecipeImage = {
+  input: { id: string }
+  output: { url: string }
+}
+
+export const generateRecipeImage = async (
+  input: GenerateRecipeImage['input'],
+): Promise<GenerateRecipeImage['output']> => {
+  const { data } = await api.put<UploadRecipeImageResponse>(
+    `/api/kitchen/recipes/${input.id}/image/generate`,
   )
 
   return { url: data.url }

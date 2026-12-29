@@ -1,5 +1,5 @@
 import { cn, Field, Input, Skeleton, toast } from '@gnomo/uikit'
-import { ImageUpIcon } from 'lucide-react'
+import { ImageUpIcon, SquareSparklesIcon } from 'lucide-react'
 import React, { useState } from 'react'
 import { type FileRejection, useDropzone } from 'react-dropzone'
 import { match, P } from 'ts-pattern'
@@ -69,6 +69,13 @@ export function RecipeImageUpload(props: RecipeImageUploadProps) {
       .then(() => setSrc(null))
   }
 
+  const handleGenerateRecipeImage: React.ComponentProps<'svg'>['onClick'] = (evt) => {
+    evt.stopPropagation()
+    void dispatch(actions.generateRecipeImage({ id: recipe.id }))
+      .unwrap()
+      .then(({ url }) => setSrc(url))
+  }
+
   return (
     <Field>
       <div className="w-full flex justify-center">
@@ -87,6 +94,10 @@ export function RecipeImageUpload(props: RecipeImageUploadProps) {
               <div className="size-full relative flex flex-col gap-4 justify-center items-center">
                 <ImageUpIcon className="size-24" />
                 <p className="text-xl font-bold">Carregar foto da receita</p>
+                <SquareSparklesIcon
+                  className="absolute bottom-2 right-2"
+                  onClick={handleGenerateRecipeImage}
+                />
               </div>
             ))
             .otherwise(() => null)}
