@@ -29,6 +29,7 @@ services:
       - gnome_redis_data:/data
     environment:
       - REDIS_ARGS=--requirepass your_strong_password --appendonly yes
+
   rustfs_perms:
     image: alpine
     container_name: gnomo-rustfs-perms
@@ -44,6 +45,7 @@ services:
   init-rustfs:
     image: amazon/aws-cli:latest
     container_name: gnomo-rustfs-init
+    restart: "no"
     depends_on:
       rustfs_perms:
         condition: service_completed_successfully
@@ -59,7 +61,6 @@ services:
     command:
       - |
         set -e
-        sleep 5
         # Production
         aws --endpoint-url http://gnomo-rustfs:9000 s3api create-bucket \
           --bucket bucket-creation-by-api || true
@@ -217,18 +218,14 @@ services:
       - gnome_test_redis_data:/data
     environment:
       - REDIS_ARGS=--requirepass your_strong_password --appendonly yes
+
   test_rustfs:
     image: rustfs/rustfs:latest
     container_name: gnomo-test-rustfs
     restart: unless-stopped
-    depends_on:
-      rustfs_perms:
-        condition: service_completed_successfully
     ports:
       - "9004:9000"
       - "9005:9001"
-    tmpfs:
-      - /data:uid=10001,gid=10001
     volumes:
       - gnome_test_rustfs_logs:/logs
     environment:
@@ -240,6 +237,13 @@ services:
       RUSTFS_OBS_LOG_DIRECTORY: "/logs"
       RUSTFS_ACCESS_KEY: "rustfsadmin"
       RUSTFS_SECRET_KEY: "rustfsadmin"
+    entrypoint: ["/bin/sh", "-c"]
+    command:
+      - |
+        if [ -d /data/bucket-creation-by-api ]; then
+          rm -rf /data/bucket-creation-by-api/*
+        fi
+        exec rustfs
 
 volumes:
   gnome_db_data:

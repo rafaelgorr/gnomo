@@ -21,6 +21,11 @@ db-migrate: db-update
 	cd core && \
 	pnpm prisma db migrate --to db
 
+.PHONY: db-test-migrate
+db-test-migrate: 
+	cd core && \
+	DATABASE_URL=${TEST_DATABASE_URL} pnpm prisma db migrate --to db
+
 .PHONY: db-migration-plan
 db-migration-plan:
 	cd core && \
@@ -90,7 +95,7 @@ test-back: db-test-migrate
 	DATABASE_URL=${TEST_DATABASE_URL} cargo test
 
 .PHONY: docker-back
-docker-back: 
+docker-back: test-back
 	docker compose up db -d && \
 	docker compose up -d --no-deps --build back
 
