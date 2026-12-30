@@ -39,8 +39,8 @@ impl FromStr for RecipeTagCode {
     }
 }
 
-impl From<(DbRecipe, Vec<DbRecipeTag>)> for ListRecipeOutput {
-    fn from((value, tags): (DbRecipe, Vec<DbRecipeTag>)) -> Self {
+impl From<(DbRecipe, Option<String>, Vec<DbRecipeTag>)> for ListRecipeOutput {
+    fn from((value, image_url, tags): (DbRecipe, Option<String>, Vec<DbRecipeTag>)) -> Self {
         Self {
             id: value.id.to_string(),
             name: value.name,
@@ -56,6 +56,7 @@ impl From<(DbRecipe, Vec<DbRecipeTag>)> for ListRecipeOutput {
                 })
                 .collect(),
             created_at: value.created_at.and_utc(),
+            image_url,
         }
     }
 }

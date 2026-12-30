@@ -2,9 +2,11 @@ pub mod direction;
 pub mod image;
 pub mod ingredient;
 pub mod tag;
+pub mod types;
 
 use std::sync::Arc;
 
+use types::GetRecipesResult;
 use uuid::Uuid;
 
 use crate::{
@@ -24,7 +26,7 @@ use super::{
     },
     repository::{
         create::types::{CreateDbRecipeParams, CreateRecipeResult},
-        get::types::{GetDbRecipesResult, GetRecipeRepositoryResult, SearchDbRecipesResult},
+        get::types::GetRecipeRepositoryResult,
         update::types::UpdateRecipeResult,
     },
 };
@@ -51,16 +53,50 @@ impl RecipeService {
     pub async fn search_recipes(
         &self,
         dtos: SearchRecipesDto,
-    ) -> Result<Vec<SearchDbRecipesResult>, AppError> {
-        let recipes = self.recipe_repository.search_recipes(dtos).await?;
+    ) -> Result<Vec<GetRecipesResult>, AppError> {
+        let recipes_result = self.recipe_repository.search_recipes(dtos).await?;
 
-        Ok(recipes)
+        let result: Vec<GetRecipesResult> = recipes_result
+            .into_iter()
+            .map(|recipe_result| {
+                let recipe = recipe_result.recipe;
+                let image_url = if let Some(image_key) = &recipe.image_key {
+                    Some(self.aws_s3_client.get_object_url(image_key))
+                } else {
+                    None
+                };
+                GetRecipesResult {
+                    recipe,
+                    image_url,
+                    tags: recipe_result.tags,
+                }
+            })
+            .collect();
+
+        Ok(result)
     }
 
-    pub async fn get_recipes(&self) -> Result<Vec<GetDbRecipesResult>, AppError> {
-        let recipes = self.recipe_repository.get_recipes().await?;
+    pub async fn get_recipes(&self) -> Result<Vec<GetRecipesResult>, AppError> {
+        let recipes_result = self.recipe_repository.get_recipes().await?;
 
-        Ok(recipes)
+        let result: Vec<GetRecipesResult> = recipes_result
+            .into_iter()
+            .map(|recipe_result| {
+                let recipe = recipe_result.recipe;
+                let image_url = if let Some(image_key) = &recipe.image_key {
+                    Some(self.aws_s3_client.get_object_url(image_key))
+                } else {
+                    None
+                };
+                GetRecipesResult {
+                    recipe,
+                    image_url,
+                    tags: recipe_result.tags,
+                }
+            })
+            .collect();
+
+        Ok(result)
     }
 
     pub async fn get_recipe_by_id(
@@ -82,7 +118,7 @@ impl RecipeService {
         let image_url = if let Some(image_key) = &recipe.image_key {
             match self.aws_s3_client.get_object(&image_key).await? {
                 Some(_) => {
-                    let url = self.aws_s3_client.get_object_url(image_key).await?;
+                    let url = self.aws_s3_client.get_object_url(image_key);
                     Some(url)
                 }
                 None => None,

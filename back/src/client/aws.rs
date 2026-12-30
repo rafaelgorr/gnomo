@@ -15,14 +15,14 @@ pub struct AwsS3Client {
 pub const AWS_S3_BUCKET_NAME: &str = "bucket-creation-by-api";
 
 impl AwsS3Client {
-    pub async fn get_object_url(&self, key: &String) -> Result<String, AppError> {
-        Ok(format!(
+    pub fn get_object_url(&self, key: &String) -> String {
+        format!(
             "{}/{}/{}?t={}",
             self.endpoint_url,
             AWS_S3_BUCKET_NAME,
             key,
             chrono::Utc::now().timestamp()
-        ))
+        )
     }
 }
 
@@ -54,7 +54,7 @@ impl AwsS3Client {
             }
         };
 
-        Ok(self.get_object_url(key).await?)
+        Ok(self.get_object_url(key))
     }
 
     pub async fn get_object(&self, key: &String) -> Result<Option<GetObjectOutput>, AppError> {

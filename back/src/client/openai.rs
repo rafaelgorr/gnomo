@@ -8,7 +8,7 @@ use async_openai::{
     },
 };
 
-use base64::{Engine as _, engine::general_purpose::STANDARD};
+use base64::{Engine, engine::general_purpose::STANDARD};
 
 pub struct OpenAIClient {
     pub client: Client<OpenAIConfig>,

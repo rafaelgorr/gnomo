@@ -80,6 +80,7 @@ pub struct ListRecipeOutput {
     pub description: Option<String>,
     pub prep_time: i64,
     pub cook_time: i64,
+    pub image_url: Option<String>,
     pub tags: Vec<RecipeTag>,
     pub created_at: DateTime<Utc>,
 }

@@ -24,7 +24,7 @@ pub async fn get_recipes(
 
     let response: Vec<ListRecipeOutput> = results
         .into_iter()
-        .map(|result| ListRecipeOutput::from((result.recipe, result.tags)))
+        .map(|result| ListRecipeOutput::from((result.recipe, result.image_url, result.tags)))
         .collect();
 
     Ok(Json(GetRecipesResponse { recipes: response }))
@@ -61,7 +61,7 @@ pub async fn search_recipes(
 
     let response: Vec<ListRecipeOutput> = results
         .into_iter()
-        .map(|result| ListRecipeOutput::from((result.recipe, result.tags)))
+        .map(|result| ListRecipeOutput::from((result.recipe, result.image_url, result.tags)))
         .collect();
 
     Ok(Json(SearchRecipesResponse { recipes: response }))
