@@ -1,4 +1,5 @@
 use back::{
+    app_error::AppError,
     contracts::kitchen::models::{
         RecipeTagCode, UpdateIngredientInput, UpdateRecipeInput, UpdateRecipeRequest,
         UpdateRecipeStepInput,
@@ -48,7 +49,7 @@ impl TestBuilder<UpdateRecipeInput, UpdateRecipeRequest>
         &self,
         db_pool: &Pool<Postgres>,
         redis_pool: &deadpool_redis::Pool,
-    ) -> Result<UpdateRecipeRequest, sqlx::Error> {
+    ) -> Result<UpdateRecipeRequest, AppError> {
         let recipe_repository = RecipeRepository::new(db_pool, redis_pool);
 
         let recipe_tags: Vec<back::models::db_recipe_tag::DbRecipeTag> = recipe_repository

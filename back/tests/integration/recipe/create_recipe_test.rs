@@ -53,8 +53,7 @@ async fn create_recipe(pool: Pool<Postgres>) -> TestResult {
         RecipeTagCode::QuickAndEasy,
     ])
     .build(&pool, &redis_pool)
-    .await
-    .unwrap();
+    .await?;
 
     let server = TestServer::new(app.clone());
 

@@ -1,5 +1,6 @@
 use back::{
-    contracts::kitchen::models::RecipeTagCode, modules::recipe::repository::RecipeRepository,
+    app_error::AppError, contracts::kitchen::models::RecipeTagCode,
+    modules::recipe::repository::RecipeRepository,
 };
 use sqlx::{Pool, Postgres};
 
@@ -32,7 +33,7 @@ impl TestBuilder<(), String> for SearchRecipeQueryBuilder {
         &self,
         db_pool: &Pool<Postgres>,
         redis_pool: &deadpool_redis::Pool,
-    ) -> Result<String, sqlx::Error> {
+    ) -> Result<String, AppError> {
         let mut query_params: Vec<String> = vec![];
 
         if !self.matcher.is_empty() {

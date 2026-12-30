@@ -1,4 +1,5 @@
 use back::{
+    app_error::AppError,
     contracts::kitchen::models::RecipeTagCode,
     models::{
         db_ingredient::DbIngredient, db_recipe::DbRecipe, db_recipe_step::DbRecipeStep,
@@ -18,6 +19,7 @@ pub struct TestRecipeBuilder {
     ingredients: Vec<IngredientDto>,
     directions: Vec<StepDto>,
     tags: Vec<RecipeTagCode>,
+    image_key: Option<String>,
 }
 
 pub struct TestRecipeBuilderResult {
@@ -46,6 +48,11 @@ impl TestRecipeBuilder {
         self.tags.append(&mut code);
         self
     }
+
+    pub fn with_image_key(mut self, image_key: &String) -> Self {
+        self.image_key = Some(image_key.clone());
+        self
+    }
 }
 
 impl TestBuilder<RecipeDto, TestRecipeBuilderResult> for TestRecipeBuilder {
@@ -55,6 +62,7 @@ impl TestBuilder<RecipeDto, TestRecipeBuilderResult> for TestRecipeBuilder {
             ingredients: vec![],
             directions: vec![],
             tags: vec![],
+            image_key: None,
         }
     }
 
@@ -62,7 +70,7 @@ impl TestBuilder<RecipeDto, TestRecipeBuilderResult> for TestRecipeBuilder {
         &self,
         db_pool: &Pool<Postgres>,
         redis_pool: &deadpool_redis::Pool,
-    ) -> Result<TestRecipeBuilderResult, sqlx::Error> {
+    ) -> Result<TestRecipeBuilderResult, AppError> {
         let recipe_repository = RecipeRepository::new(db_pool, redis_pool);
 
         let ingredients = self
@@ -103,8 +111,16 @@ impl TestBuilder<RecipeDto, TestRecipeBuilderResult> for TestRecipeBuilder {
                 directions,
                 tag_ids,
             ))
-            .await
-            .unwrap();
+            .await?;
+
+        if let Some(image_key) = &self.image_key {
+            recipe_repository
+                .update_recipe_image_key(recipe.id, Some(image_key))
+                .await?;
+            Some(image_key.clone())
+        } else {
+            None
+        };
 
         Ok(TestRecipeBuilderResult {
             recipe,

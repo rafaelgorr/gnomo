@@ -23,28 +23,15 @@ async fn get_recipes(pool: Pool<Postgres>) -> TestResult {
         app, redis_pool, ..
     } = spawn_app(&pool).await;
 
-    let ingredient_description_1 =
-        "8 ounces frozen chopped spinach, thawed, or 1 pound ground beef".to_string();
-    let ingredient_description_2 = "Salt and freshly ground black pepper, as needed".to_string();
+    let recipe_image_key = "test-recipe-image-key".to_string();
 
-    let step_1_instruction = "Heat 2 tablespoons oil in a large".to_string();
-    let step_2_instruction =
-        "Heat remaining 2 tablespoons oil in the same skillet over medium-high heat.".to_string();
-
-    let TestRecipeBuilderResult {
-        ingredients,
-        directions,
-        ..
-    } = TestRecipeBuilder::new(&RecipeDto {
+    TestRecipeBuilder::new(&RecipeDto {
         name: String::from("Recipe 1"),
         description: Some(String::from("This is a test recipe")),
         prep_time: 60,
         cook_time: 30,
     })
-    .with_ingredient(&ingredient_description_1)
-    .with_ingredient(&ingredient_description_2)
-    .with_step(&step_1_instruction)
-    .with_step(&step_2_instruction)
+    .with_image_key(&recipe_image_key)
     .with_tags(vec![
         RecipeTagCode::Dinner,
         RecipeTagCode::Healthy,
@@ -65,19 +52,9 @@ async fn get_recipes(pool: Pool<Postgres>) -> TestResult {
     assert_eq!(recipe.id, recipe.id.to_string());
     assert_eq!(recipe.name, recipe.name);
     assert_eq!(recipe.description, recipe.description);
-
-    assert_eq!(ingredients.len(), 2);
-
-    assert!(ingredients.iter().all(|ingredient| {
-        vec![&ingredient_description_1, &ingredient_description_2]
-            .contains(&&ingredient.description)
-    }));
-
-    assert_eq!(directions.len(), 2);
-
-    assert!(directions.iter().all(|step| {
-        vec![&step_1_instruction, &step_2_instruction].contains(&&step.instruction)
-    }));
+    assert!(recipe.image_url.is_some());
+    let recipe_image_url = recipe.image_url.clone().unwrap();
+    assert!(recipe_image_url.contains(&recipe_image_key));
 
     assert!(recipe.tags.len() == 3);
     let tag_codes: Vec<RecipeTagCode> = recipe.tags.iter().map(|tag| tag.code.clone()).collect();
