@@ -1,10 +1,14 @@
 import {
+  Avatar,
+  AvatarFallback,
+  AvatarImage,
   Badge,
   Item,
   ItemActions,
   ItemContent,
   ItemDescription,
   ItemFooter,
+  ItemMedia,
   ItemTitle,
   Skeleton,
 } from '@gnomo/uikit'
@@ -31,6 +35,8 @@ export function Recipes() {
   useEffect(() => {
     void dispatch(actions.getRecipes())
   }, [dispatch, actions])
+
+  console.log(recipes)
 
   return (
     <Page>
@@ -65,6 +71,12 @@ export function Recipes() {
                     })
                   }
                 >
+                  <ItemMedia>
+                    <Avatar className="size-16!">
+                      <AvatarImage src={recipe.imageUrl ?? ''} />
+                      <AvatarFallback>{recipe.name.charAt(0)}</AvatarFallback>
+                    </Avatar>
+                  </ItemMedia>
                   <ItemContent>
                     <ItemTitle className="flex gap-1">{recipe.name}</ItemTitle>
                     <ItemDescription>{recipe.description}</ItemDescription>

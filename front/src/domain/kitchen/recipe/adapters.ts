@@ -69,7 +69,7 @@ export const mapListRecipeToDomain = (
   directions: [],
   ingredients: [],
   tags: recipe.tags.map(mapRecipeTagToDomain),
-  imageUrl: null,
+  imageUrl: recipe.image_url ?? null,
 })
 
 //#region DOMAIN -> API

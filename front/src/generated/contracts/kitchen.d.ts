@@ -155,6 +155,7 @@ export interface components {
       prep_time: number
       /** Format: int32 */
       cook_time: number
+      image_url?: string
       tags: components['schemas']['RecipeTag'][]
       /** Format: date-time */
       created_at: string
