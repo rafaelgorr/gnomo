@@ -100,7 +100,7 @@ export function RecipeImageUpload(props: RecipeImageUploadProps) {
                 />
               </div>
             ))
-            .otherwise(() => null)}
+            .exhaustive()}
         </div>
       </div>
     </Field>

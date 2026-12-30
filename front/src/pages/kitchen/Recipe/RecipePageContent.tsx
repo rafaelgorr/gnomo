@@ -8,7 +8,7 @@ import { useAppDispatch } from '@/store/hooks'
 
 import { CardIconBackground } from './CardIconBackground'
 import { useConnector } from './connector'
-import { RecipeImageUpload } from './RecipeImageUpload/RecipeImageUpload'
+import { RecipeImageUpload } from './RecipeImageUpload'
 
 type RecipePageContentProps = {
   recipe?: Recipe
