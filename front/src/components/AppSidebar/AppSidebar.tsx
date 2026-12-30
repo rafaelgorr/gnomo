@@ -17,9 +17,14 @@ export function AppSidebar() {
 
   return (
     <Sidebar variant="inset" side="right" collapsible="icon" className="p-2 bg-accent">
-      {isCollapsed ? <img src={gnome} className="size-10" /> : null}
-      <div className="flex items-center">
-        {!isCollapsed ? (
+      {isCollapsed ? (
+        <div className="flex flex-col gap-4 items-center">
+          <SidebarTrigger />
+          <img src={gnome} className="size-10" />
+        </div>
+      ) : null}
+      {!isCollapsed ? (
+        <div className="flex items-center justify-center">
           <div className="w-full flex items-center justify-between">
             <Link
               to="/"
@@ -33,9 +38,9 @@ export function AppSidebar() {
               {selectors.theme === 'light' ? <MoonIcon /> : <SunIcon />}
             </Button>
           </div>
-        ) : null}
-        <SidebarTrigger className={cn('hidden md:block', !isCollapsed ? 'ml-auto' : '')} />
-      </div>
+          <SidebarTrigger className={cn('hidden md:block', !isCollapsed ? 'ml-auto' : '')} />
+        </div>
+      ) : null}
       <SidebarContent className={isCollapsed ? 'hidden' : ''}>
         <AppSidebarContent />
       </SidebarContent>
