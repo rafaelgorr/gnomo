@@ -18,6 +18,7 @@ export function RecipeTagFilter(props: RecipeTagFilterProps) {
           key={tag.id}
           variant={selectedTagIds[tag.id] ? 'default' : 'outline'}
           onClick={() => onSelectTag(tag.id)}
+          className="cursor-pointer"
         >
           {tag.label}
         </Badge>
