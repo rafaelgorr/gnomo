@@ -1,4 +1,4 @@
-import { Button, cn, Sidebar, SidebarContent, SidebarTrigger, useSidebar } from '@gnomo/uikit'
+import { Button, Sidebar, SidebarContent, SidebarTrigger, useSidebar } from '@gnomo/uikit'
 import { Link } from '@tanstack/react-router'
 import { MoonIcon, SunIcon } from 'lucide-react'
 
@@ -16,14 +16,18 @@ export function AppSidebar() {
   const isCollapsed = state === 'collapsed'
 
   return (
-    <Sidebar variant="inset" side="right" collapsible="icon" className="p-2 bg-accent">
+    <Sidebar
+      variant="inset"
+      side={isMobile ? 'right' : 'left'}
+      collapsible="icon"
+      className="p-2 bg-accent text-nowrap"
+    >
       {isCollapsed ? (
         <div className="flex flex-col gap-4 items-center">
           <SidebarTrigger />
           <img src={gnome} className="size-10" />
         </div>
-      ) : null}
-      {!isCollapsed ? (
+      ) : (
         <div className="flex items-center justify-center">
           <div className="w-full flex items-center justify-between">
             <Link
@@ -38,9 +42,10 @@ export function AppSidebar() {
               {selectors.theme === 'light' ? <MoonIcon /> : <SunIcon />}
             </Button>
           </div>
-          <SidebarTrigger className={cn('hidden md:block', !isCollapsed ? 'ml-auto' : '')} />
+          <SidebarTrigger />
         </div>
-      ) : null}
+      )}
+
       <SidebarContent className={isCollapsed ? 'hidden' : ''}>
         <AppSidebarContent />
       </SidebarContent>

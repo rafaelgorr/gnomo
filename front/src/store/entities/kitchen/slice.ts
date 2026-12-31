@@ -28,7 +28,7 @@ const slice = createSlice({
   extraReducers: (builder) => {
     builder
       .addCase(kitchenActions.getRecipes.fulfilled, (state, action) => {
-        adapter.addMany(state.recipes, action.payload)
+        adapter.upsertMany(state.recipes, action.payload)
       })
       .addCase(kitchenActions.searchRecipes.fulfilled, (state, action) => {
         adapter.upsertMany(state.recipes, action.payload)

@@ -1,9 +1,11 @@
 import { cn, Field, Input, Skeleton, toast } from '@gnomo/uikit'
 import { ImageUpIcon, SquareSparklesIcon } from 'lucide-react'
+import { motion } from 'motion/react'
 import React, { useState } from 'react'
 import { type FileRejection, useDropzone } from 'react-dropzone'
 import { match, P } from 'ts-pattern'
 
+import gnomeLoading from '@/assets/gnome_loading.png'
 import type { Recipe } from '@/domain'
 import { useAppDispatch } from '@/store/hooks'
 import { compressImage } from '@/utils/browserImageCompression'
@@ -21,9 +23,9 @@ export function RecipeImageUpload(props: RecipeImageUploadProps) {
   const dispatch = useAppDispatch()
   const { actions, selectors } = useConnector()
 
-  const { loading } = selectors
-
+  const { loading, generating } = selectors
   const [src, setSrc] = useState<string | null>(recipe.imageUrl)
+  const [aspectRatio, setAspectRatio] = useState<number | undefined>(undefined)
 
   const handleDrop = async (acceptedFiles: File[], rejections: FileRejection[]) => {
     if (rejections.length > 0) {
@@ -44,8 +46,12 @@ export function RecipeImageUpload(props: RecipeImageUploadProps) {
           </div>
         ),
       })
+      const bitmap = await createImageBitmap(file)
+      setAspectRatio(bitmap.width / bitmap.height)
+      bitmap.close()
       const compressed = await compressImage(file)
       toast.close(toastId)
+
       void dispatch(actions.uploadRecipeImage({ id: recipe.id, file: compressed }))
         .unwrap()
         .then(({ url }) => setSrc(url))
@@ -84,12 +90,23 @@ export function RecipeImageUpload(props: RecipeImageUploadProps) {
           className={cn(
             'flex justify-center items-center h-64 border rounded-lg p-0 overflow-hidden w-full',
             src !== null && !loading ? 'w-fit' : 'w-full',
+            generating ? 'w-auto' : '',
           )}
         >
           <Input {...getInputProps()} />
-          {match({ src, loading })
+          {match({ src, loading, generating })
             .with({ loading: true }, () => <Skeleton className="size-full" />)
-            .with({ src: P.string }, ({ src }) => <RecipeImage src={src} onDelete={handleDelete} />)
+            .with({ generating: true }, () => (
+              <motion.img
+                src={gnomeLoading}
+                className="h-full w-auto aspect-auto"
+                animate={{ opacity: [0.3, 0.6, 0.3] }}
+                transition={{ duration: 1.5, repeat: Infinity, ease: 'linear' }}
+              />
+            ))
+            .with({ src: P.string }, ({ src }) => (
+              <RecipeImage src={src} onDelete={handleDelete} aspectRatio={aspectRatio} />
+            ))
             .with({ src: null }, () => (
               <div className="size-full relative flex flex-col gap-4 justify-center items-center">
                 <ImageUpIcon className="size-24" />

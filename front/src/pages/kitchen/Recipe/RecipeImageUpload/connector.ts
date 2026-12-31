@@ -6,7 +6,6 @@ import { useAppSelector } from '@/store/hooks'
 const isLoadingSelector = createSelector(
   [
     featureSelectors.isFeatureFetching('updateRecipeImage'),
-    featureSelectors.isFeatureFetching('generateRecipeImage'),
     featureSelectors.isFeatureFetching('deleteRecipeImage'),
   ],
   (uploading, deleting) => uploading || deleting,
@@ -15,6 +14,7 @@ const isLoadingSelector = createSelector(
 export const useConnector = () => {
   const selectors = {
     loading: useAppSelector(isLoadingSelector),
+    generating: useAppSelector(featureSelectors.isFeatureFetching('generateRecipeImage')),
   }
 
   const actions = {
