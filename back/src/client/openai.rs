@@ -29,7 +29,7 @@ impl OpenAIClient {
         image_path: String,
     ) -> Result<Vec<u8>, Box<dyn Error>> {
         let request = CreateImageEditRequestArgs::default()
-            .model(ImageModel::GptImage2_2026_04_21)
+            .model(ImageModel::GptImage2)
             // .model(ImageModel::GptImage2_5Flare)
             // .background(ImageBackground::Transparent)
             .image(image_path)
