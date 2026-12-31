@@ -1,5 +1,6 @@
 import {
   Button,
+  cn,
   Drawer,
   DrawerContent,
   DrawerFooter,
@@ -61,7 +62,7 @@ export function RecipeDrawerForm(props: RecipeDrawerFormProps) {
           )
         }
       />
-      <DrawerContent className="h-screen flex">
+      <DrawerContent className={cn('h-screen flex', !isMobile ? 'max-w-100 ml-auto mr-auto' : '')}>
         <div className="flex-1 overflow-hidden">
           <RecipeForm
             id="recipe-form"
