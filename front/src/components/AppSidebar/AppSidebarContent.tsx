@@ -55,7 +55,15 @@ const data = {
 export function AppSidebarContent() {
   const { toggleSidebar, isMobile } = useSidebar()
 
-  const [open, setOpen] = useState<Record<string, boolean>>({})
+  const [open, setOpen] = useState(
+    Object.values(data.navMain).reduce(
+      (state, nav) => {
+        state[nav.title] = true
+        return state
+      },
+      {} as Record<string, boolean>,
+    ),
+  )
 
   return data.navMain.map((item) => (
     <Collapsible
