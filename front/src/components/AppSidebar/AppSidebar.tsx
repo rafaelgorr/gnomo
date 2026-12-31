@@ -1,6 +1,7 @@
 import { Button, Sidebar, SidebarContent, SidebarTrigger, useSidebar } from '@gnomo/uikit'
 import { Link } from '@tanstack/react-router'
 import { MoonIcon, SunIcon } from 'lucide-react'
+import { motion } from 'motion/react'
 
 import gnome from '@/assets/gnome.png'
 import { useAppDispatch } from '@/store/hooks'
@@ -15,6 +16,15 @@ export function AppSidebar() {
   const { state, toggleSidebar, isMobile } = useSidebar()
   const isCollapsed = state === 'collapsed'
 
+  const gnomeImg = (
+    <motion.img
+      layoutId="gnome-image"
+      src={gnome}
+      className="w-10 h-auto rounded-lg"
+      transition={{ layout: { duration: 0.1 } }}
+    />
+  )
+
   return (
     <Sidebar
       variant="inset"
@@ -25,7 +35,7 @@ export function AppSidebar() {
       {isCollapsed ? (
         <div className="flex flex-col gap-4 items-center">
           <SidebarTrigger />
-          <img src={gnome} className="size-10" />
+          {gnomeImg}
         </div>
       ) : (
         <div className="flex items-center justify-center">
@@ -35,7 +45,7 @@ export function AppSidebar() {
               className="flex justify-center items-center gap-2"
               onClick={isMobile ? toggleSidebar : undefined}
             >
-              <img src={gnome} className="w-10 h-auto rounded-lg" />
+              {gnomeImg}
               <p className="font-bold">Casa do gnomo</p>
             </Link>
             <Button size="icon-lg" variant="ghost" onClick={() => dispatch(actions.toggleTheme())}>

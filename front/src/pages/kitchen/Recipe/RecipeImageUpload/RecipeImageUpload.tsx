@@ -70,6 +70,7 @@ export function RecipeImageUpload(props: RecipeImageUploadProps) {
 
   const handleDelete: React.ComponentProps<'svg'>['onClick'] = (evt) => {
     evt.stopPropagation()
+
     void dispatch(actions.deleteRecipeImage({ id: recipe.id }))
       .unwrap()
       .then(() => setSrc(null))
@@ -77,6 +78,7 @@ export function RecipeImageUpload(props: RecipeImageUploadProps) {
 
   const handleGenerateRecipeImage: React.ComponentProps<'svg'>['onClick'] = (evt) => {
     evt.stopPropagation()
+    setAspectRatio(1)
     void dispatch(actions.generateRecipeImage({ id: recipe.id }))
       .unwrap()
       .then(({ url }) => setSrc(url))

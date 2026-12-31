@@ -55,14 +55,18 @@ const data = {
 export function AppSidebarContent() {
   const { toggleSidebar, isMobile } = useSidebar()
 
-  const [open, setOpen] = useState(true)
+  const [open, setOpen] = useState<Record<string, boolean>>({})
 
   return data.navMain.map((item) => (
-    <Collapsible key={item.title} open={open} onOpenChange={setOpen}>
+    <Collapsible
+      key={item.title}
+      open={open[item.title]}
+      onOpenChange={(value) => setOpen({ ...open, [item.title]: value })}
+    >
       <SidebarGroup>
         <SidebarGroupLabel className="flex justify-between">
-          <Label htmlFor="item-title">{item.title}</Label>
-          <CollapsibleTrigger id="item-title" className="size-4">
+          <Label htmlFor={item.title}>{item.title}</Label>
+          <CollapsibleTrigger id={item.title} className="size-4">
             {open ? <ChevronDownIcon size={16} /> : <ChevronRightIcon size={16} />}
           </CollapsibleTrigger>
         </SidebarGroupLabel>

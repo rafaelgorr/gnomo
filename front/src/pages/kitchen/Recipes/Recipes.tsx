@@ -36,8 +36,6 @@ export function Recipes() {
     void dispatch(actions.getRecipes())
   }, [dispatch, actions])
 
-  console.log(recipes)
-
   return (
     <Page>
       <Page.Title>Cozinha do gnomo</Page.Title>

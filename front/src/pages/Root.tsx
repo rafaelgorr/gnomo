@@ -40,7 +40,7 @@ export function Root() {
           <BackButton onClick={() => router.history.back()} />
           <MobileSidebarTrigger />
         </div>
-        <div className={cn(!isMobile ? 'w-160 h-full' : 'h-full w-full')}>
+        <div className={cn(!isMobile ? 'w-100 h-full' : 'h-full w-full')}>
           <Outlet />
         </div>
         <Toaster />
