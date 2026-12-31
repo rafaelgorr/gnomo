@@ -78,8 +78,6 @@ async fn search_recipes_by_name(pool: Pool<Postgres>) -> TestResult {
     assert!(tag_codes.contains(&RecipeTagCode::Healthy));
     assert!(tag_codes.contains(&RecipeTagCode::QuickAndEasy));
 
-    // assert_eq!(matched_recipe.created_at, recipe.created_at);
-
     Ok(())
 }
 

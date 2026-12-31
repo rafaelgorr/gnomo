@@ -25,7 +25,11 @@ async fn get_recipes(pool: Pool<Postgres>) -> TestResult {
 
     let recipe_image_key = "test-recipe-image-key".to_string();
 
-    TestRecipeBuilder::new(&RecipeDto {
+    let TestRecipeBuilderResult {
+        recipe: recipe_1,
+        tags: tags_1,
+        ..
+    } = TestRecipeBuilder::new(&RecipeDto {
         name: String::from("Recipe 1"),
         description: Some(String::from("This is a test recipe")),
         prep_time: 60,
@@ -40,6 +44,20 @@ async fn get_recipes(pool: Pool<Postgres>) -> TestResult {
     .build(&pool, &redis_pool)
     .await?;
 
+    let TestRecipeBuilderResult {
+        recipe: recipe_2,
+        tags: tags_2,
+        ..
+    } = TestRecipeBuilder::new(&RecipeDto {
+        name: String::from("Recipe 2"),
+        description: Some(String::from("This is a test recipe 2")),
+        prep_time: 120,
+        cook_time: 150,
+    })
+    .with_tags(vec![RecipeTagCode::ComfortFood, RecipeTagCode::HighProtein])
+    .build(&pool, &redis_pool)
+    .await?;
+
     let server = TestServer::new(app.clone());
     let response = server.get("/api/kitchen/recipes").await;
 
@@ -47,8 +65,13 @@ async fn get_recipes(pool: Pool<Postgres>) -> TestResult {
 
     let response: GetRecipesResponse = response.json();
 
-    assert_eq!(response.recipes.len(), 1);
-    let recipe = response.recipes.first().unwrap();
+    assert_eq!(response.recipes.len(), 2);
+    let recipe_option = response
+        .recipes
+        .iter()
+        .find(|recipe| recipe.id == recipe_1.id.to_string());
+    assert!(recipe_option.is_some());
+    let recipe = recipe_option.unwrap();
     assert_eq!(recipe.id, recipe.id.to_string());
     assert_eq!(recipe.name, recipe.name);
     assert_eq!(recipe.description, recipe.description);
@@ -56,11 +79,27 @@ async fn get_recipes(pool: Pool<Postgres>) -> TestResult {
     let recipe_image_url = recipe.image_url.clone().unwrap();
     assert!(recipe_image_url.contains(&recipe_image_key));
 
-    assert!(recipe.tags.len() == 3);
+    assert_eq!(recipe.tags.len(), tags_1.len());
     let tag_codes: Vec<RecipeTagCode> = recipe.tags.iter().map(|tag| tag.code.clone()).collect();
     assert!(tag_codes.contains(&RecipeTagCode::Dinner));
     assert!(tag_codes.contains(&RecipeTagCode::Healthy));
     assert!(tag_codes.contains(&RecipeTagCode::QuickAndEasy));
+
+    let recipe_option = response
+        .recipes
+        .iter()
+        .find(|recipe| recipe.id == recipe_2.id.to_string());
+    assert!(recipe_option.is_some());
+    let recipe = recipe_option.unwrap();
+    assert_eq!(recipe.id, recipe.id.to_string());
+    assert_eq!(recipe.name, recipe.name);
+    assert_eq!(recipe.description, recipe.description);
+    assert!(recipe.image_url.is_none());
+
+    assert_eq!(recipe.tags.len(), tags_2.len());
+    let tag_codes: Vec<RecipeTagCode> = recipe.tags.iter().map(|tag| tag.code.clone()).collect();
+    assert!(tag_codes.contains(&RecipeTagCode::ComfortFood));
+    assert!(tag_codes.contains(&RecipeTagCode::HighProtein));
 
     Ok(())
 }

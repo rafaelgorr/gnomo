@@ -98,7 +98,7 @@ async fn update_recipe(pool: Pool<Postgres>) -> TestResult {
         vec![&step_1.instruction, &step_2.instruction].contains(&&step.instruction)
     }));
 
-    assert!(recipe.tags.len() == 3);
+    assert_eq!(recipe.tags.len(), payload.tag_ids.len());
     let tag_codes: Vec<RecipeTagCode> = recipe.tags.iter().map(|tag| tag.code.clone()).collect();
     assert!(tag_codes.contains(&RecipeTagCode::Dinner));
     assert!(tag_codes.contains(&RecipeTagCode::Healthy));
