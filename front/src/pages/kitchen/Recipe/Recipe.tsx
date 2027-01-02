@@ -6,7 +6,7 @@ import type { Recipe } from '@/domain'
 import { useAppDispatch } from '@/store/hooks'
 
 import { useConnector } from './connector'
-import { RecipePageContent } from './RecipePageContent'
+import { RecipePageContent } from './RecipePageContent/RecipePageContent'
 
 export function Recipe() {
   const navigate = useNavigate({ from: '/kitchen/recipes/$recipeId' })
@@ -21,11 +21,16 @@ export function Recipe() {
       .catch(() => navigate({ to: '/kitchen/recipes' }))
   }, [dispatch, actions, recipeId, navigate])
 
-  const { recipe, fetching } = selectors
+  const { fetching } = selectors
 
   return (
     <Page loading={fetching}>
-      <RecipePageContent recipe={recipe} />
+      <RecipePageContent>
+        <RecipePageContent.Info />
+        <RecipePageContent.TimesCard />
+        <RecipePageContent.IngredientsCard />
+        <RecipePageContent.DirectionsCard />
+      </RecipePageContent>
     </Page>
   )
 }
